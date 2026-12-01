@@ -1,48 +1,43 @@
 package com.example.my_uth_todo
 
+import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.UserProfileChangeRequest
 
 @Composable
 fun ProfileScreen(
     userData: UserData = UserData(),
     onBackToHome: () -> Unit,
     onOpenSettings: () -> Unit = {},
+    onUpdateUser: (UserData) -> Unit = {},
     onLogout: () -> Unit
 ) {
-    // Dữ liệu biểu đồ thống kê tuần theo OOP DayProgressData
+    var isEditing by remember { mutableStateOf(false) }
+    var editedName by remember { mutableStateOf(userData.name) }
+    val context = LocalContext.current
+
     val weeklyData = listOf(
         DayProgressData("T2", heightDp = 52, isSecondary = true),
         DayProgressData("T3", heightDp = 36, isHighlighted = true),
@@ -60,7 +55,7 @@ fun ProfileScreen(
             .padding(horizontal = 20.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // 1. Top bar: Nút quay lại "< Trang chủ" + Tiêu đề "Hồ sơ"
+        // 1. Top bar
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -96,13 +91,12 @@ fun ProfileScreen(
                 color = Color(0xFF0F172A)
             )
 
-            // Khoảng trống cân đối với nút bên trái
             Spacer(modifier = Modifier.width(80.dp))
         }
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        // 2. Avatar lớn + Tên + Email + Badge liên kết Google
+        // 2. Avatar
         Box(
             modifier = Modifier
                 .size(86.dp)
@@ -120,12 +114,73 @@ fun ProfileScreen(
 
         Spacer(modifier = Modifier.height(14.dp))
 
-        Text(
-            text = userData.name,
-            fontSize = 22.sp,
-            fontWeight = FontWeight.Bold,
-            color = Color(0xFF0F172A)
-        )
+        // Tên (có thể chỉnh sửa)
+        if (isEditing) {
+            OutlinedTextField(
+                value = editedName,
+                onValueChange = { editedName = it },
+                label = { Text("Tên hiển thị") },
+                singleLine = true,
+                modifier = Modifier.width(260.dp),
+                shape = RoundedCornerShape(12.dp)
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(
+                    onClick = {
+                        if (editedName.isNotBlank()) {
+                            val newAvatarText = editedName.split(" ").filter { it.isNotBlank() }.take(2).joinToString("") { it.first().uppercase() }.ifBlank { "U" }
+                            val updated = userData.copy(name = editedName, avatarText = newAvatarText)
+                            onUpdateUser(updated)
+
+                            val user = FirebaseAuth.getInstance().currentUser
+                            val profileUpdates = UserProfileChangeRequest.Builder()
+                                .setDisplayName(editedName)
+                                .build()
+                            user?.updateProfile(profileUpdates)
+
+                            isEditing = false
+                            Toast.makeText(context, "Đã cập nhật hồ sơ", Toast.LENGTH_SHORT).show()
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2563EB)),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text("Lưu", color = Color.White)
+                }
+                OutlinedButton(
+                    onClick = {
+                        editedName = userData.name
+                        isEditing = false
+                    },
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text("Hủy")
+                }
+            }
+        } else {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable { isEditing = true }
+                    .padding(horizontal = 12.dp, vertical = 4.dp)
+            ) {
+                Text(
+                    text = userData.name,
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFF0F172A)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Icon(
+                    imageVector = Icons.Default.Edit,
+                    contentDescription = "Chỉnh sửa",
+                    tint = Color(0xFF2563EB),
+                    modifier = Modifier.size(16.dp)
+                )
+            }
+        }
 
         Spacer(modifier = Modifier.height(4.dp))
 
@@ -137,7 +192,6 @@ fun ProfileScreen(
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // Badge: Đã liên kết tài khoản Google
         if (userData.isGoogleLinked) {
             Row(
                 modifier = Modifier
@@ -163,12 +217,11 @@ fun ProfileScreen(
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        // 3. Hàng thống kê 3 thẻ (Việc đã xong, Đang chờ, Hoàn thành)
+        // 3. Hàng thống kê
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            // Thẻ Việc đã xong
             Surface(
                 modifier = Modifier.weight(1f),
                 shape = RoundedCornerShape(16.dp),
@@ -194,7 +247,6 @@ fun ProfileScreen(
                 }
             }
 
-            // Thẻ Đang chờ
             Surface(
                 modifier = Modifier.weight(1f),
                 shape = RoundedCornerShape(16.dp),
@@ -220,7 +272,6 @@ fun ProfileScreen(
                 }
             }
 
-            // Thẻ Hoàn thành
             Surface(
                 modifier = Modifier.weight(1f),
                 shape = RoundedCornerShape(16.dp),
@@ -249,7 +300,7 @@ fun ProfileScreen(
 
         Spacer(modifier = Modifier.height(18.dp))
 
-        // 4. Thẻ Tuần này (Biểu đồ cột việc xong mỗi ngày)
+        // 4. Biểu đồ tuần
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(20.dp),
@@ -277,7 +328,6 @@ fun ProfileScreen(
 
                 Spacer(modifier = Modifier.height(28.dp))
 
-                // Biểu đồ cột
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -350,7 +400,7 @@ fun ProfileScreen(
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // 5. Nút Đăng xuất ở cuối màn hình
+        // Nút Đăng xuất
         Surface(
             modifier = Modifier
                 .fillMaxWidth()

@@ -17,7 +17,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -27,6 +26,7 @@ fun SettingsScreen(
     userData: UserData = UserData(),
     onBack: () -> Unit,
     onOpenTaskList: () -> Unit,
+    onOpenProfile: () -> Unit = {},
     onLogout: () -> Unit
 ) {
     var selectedLanguage by remember { mutableStateOf("Tiếng Việt") }
@@ -76,49 +76,60 @@ fun SettingsScreen(
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        // 1. Hồ sơ người dùng ở trên cùng
+        // 1. Hồ sơ người dùng ở trên cùng (Bấm để vào trang Hồ sơ)
         Card(
             shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(containerColor = Color.White),
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { onOpenProfile() }
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(52.dp)
-                        .clip(CircleShape)
-                        .background(Color(0xFFDBEAFE)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = userData.avatarText.ifBlank { "U" },
-                        color = Color(0xFF1D4ED8),
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold
-                    )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        modifier = Modifier
+                            .size(52.dp)
+                            .clip(CircleShape)
+                            .background(Color(0xFFDBEAFE)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = userData.avatarText.ifBlank { "U" },
+                            color = Color(0xFF1D4ED8),
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.width(16.dp))
+
+                    Column {
+                        Text(
+                            text = userData.name.ifBlank { "Người dùng UTH" },
+                            fontSize = 17.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFF0F172A)
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = userData.email.ifBlank { "chưa có email" },
+                            fontSize = 13.sp,
+                            color = Color(0xFF64748B)
+                        )
+                    }
                 }
 
-                Spacer(modifier = Modifier.width(16.dp))
-
-                Column {
-                    Text(
-                        text = userData.name.ifBlank { "Người dùng UTH" },
-                        fontSize = 17.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xFF0F172A)
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = userData.email.ifBlank { "chưa có email" },
-                        fontSize = 13.sp,
-                        color = Color(0xFF64748B)
-                    )
-                }
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = Color(0xFF94A3B8)
+                )
             }
         }
 

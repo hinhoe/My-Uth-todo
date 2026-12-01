@@ -380,6 +380,7 @@ fun MainApp() {
                     userData = profileUser,
                     onBackToHome = { currentScreen = 6 },
                     onOpenSettings = { currentScreen = 12 },
+                    onUpdateUser = { updated -> currentUser = updated },
                     onLogout = {
                         FirebaseAuth.getInstance().signOut()
                         currentUser = UserData()
@@ -402,6 +403,7 @@ fun MainApp() {
                         listCategory = null
                         currentScreen = 8
                     },
+                    onOpenProfile = { currentScreen = 7 },
                     onLogout = {
                         FirebaseAuth.getInstance().signOut()
                         currentUser = UserData()
