@@ -8,6 +8,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.Help
+import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.ReportProblem
 import androidx.compose.material3.*
@@ -23,6 +24,8 @@ import androidx.compose.ui.unit.sp
 
 @Composable
 fun ActualSettingsScreen(
+    isDarkMode: Boolean = false,
+    onThemeChanged: (Boolean) -> Unit = {},
     onBack: () -> Unit
 ) {
     var notificationsEnabled by remember { mutableStateOf(true) }
@@ -95,6 +98,30 @@ fun ActualSettingsScreen(
                         onCheckedChange = {
                             notificationsEnabled = it
                             Toast.makeText(context, if (it) "Đã bật thông báo" else "Đã tắt thông báo", Toast.LENGTH_SHORT).show()
+                        }
+                    )
+                }
+
+                HorizontalDivider(color = Color(0xFFE2E8F0))
+
+                // Chế độ tối (Dark Mode)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(imageVector = Icons.Default.DarkMode, contentDescription = null, tint = Color(0xFF2563EB))
+                        Spacer(modifier = Modifier.width(16.dp))
+                        Text("Chế độ tối (Dark Mode)", fontSize = 16.sp, fontWeight = FontWeight.Medium, color = Color(0xFF0F172A))
+                    }
+                    Switch(
+                        checked = isDarkMode,
+                        onCheckedChange = {
+                            onThemeChanged(it)
+                            Toast.makeText(context, if (it) "Đã bật chế độ tối" else "Đã tắt chế độ tối", Toast.LENGTH_SHORT).show()
                         }
                     )
                 }

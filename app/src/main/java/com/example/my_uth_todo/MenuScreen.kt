@@ -7,10 +7,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
+import androidx.compose.material.icons.automirrored.filled.FormatListBulleted
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.DarkMode
-import androidx.compose.material.icons.automirrored.filled.FormatListBulleted
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Settings
@@ -27,6 +27,8 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun MenuScreen(
     userData: UserData = UserData(),
+    isDarkMode: Boolean = false,
+    onThemeChanged: (Boolean) -> Unit = {},
     onBack: () -> Unit,
     onOpenTaskList: () -> Unit,
     onOpenProfile: () -> Unit = {},
@@ -36,7 +38,7 @@ fun MenuScreen(
     var selectedLanguage by remember { mutableStateOf("Tiếng Việt") }
     var showLanguageDialog by remember { mutableStateOf(false) }
     var showThemeDialog by remember { mutableStateOf(false) }
-    var selectedTheme by remember { mutableStateOf("Sáng (Light)") }
+    var selectedTheme by remember { mutableStateOf(if (isDarkMode) "Tối (Dark)" else "Sáng (Light)") }
 
     Column(
         modifier = Modifier
@@ -203,7 +205,7 @@ fun MenuScreen(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(imageVector = androidx.compose.material.icons.Icons.AutoMirrored.Filled.FormatListBulleted, contentDescription = null, tint = Color(0xFF2563EB))
+                        Icon(imageVector = Icons.AutoMirrored.Filled.FormatListBulleted, contentDescription = null, tint = Color(0xFF2563EB))
                         Spacer(modifier = Modifier.width(16.dp))
                         Text("Danh sách", fontSize = 16.sp, fontWeight = FontWeight.Medium, color = Color(0xFF0F172A))
                     }
@@ -305,10 +307,18 @@ fun MenuScreen(
             title = { Text("Chọn giao diện") },
             text = {
                 Column {
-                    TextButton(onClick = { selectedTheme = "Sáng (Light)"; showThemeDialog = false }) {
+                    TextButton(onClick = {
+                        selectedTheme = "Sáng (Light)"
+                        showThemeDialog = false
+                        onThemeChanged(false)
+                    }) {
                         Text("Sáng (Light)", fontSize = 16.sp, color = if (selectedTheme == "Sáng (Light)") Color(0xFF2563EB) else Color(0xFF0F172A))
                     }
-                    TextButton(onClick = { selectedTheme = "Tối (Dark)"; showThemeDialog = false }) {
+                    TextButton(onClick = {
+                        selectedTheme = "Tối (Dark)"
+                        showThemeDialog = false
+                        onThemeChanged(true)
+                    }) {
                         Text("Tối (Dark)", fontSize = 16.sp, color = if (selectedTheme == "Tối (Dark)") Color(0xFF2563EB) else Color(0xFF0F172A))
                     }
                 }

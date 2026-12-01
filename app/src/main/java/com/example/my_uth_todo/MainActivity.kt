@@ -65,8 +65,9 @@ class MainActivity : ComponentActivity() {
             .addOnFailureListener { error -> Log.e("FCM_TOKEN", "Could not get FCM token", error) }
 
         setContent {
-            MyuthtodoTheme {
-                MainApp()
+            var isDarkMode by remember { mutableStateOf(false) }
+            MyuthtodoTheme(darkTheme = isDarkMode) {
+                MainApp(isDarkMode = isDarkMode, onThemeChanged = { isDarkMode = it })
             }
         }
     }
@@ -83,7 +84,10 @@ class MainActivity : ComponentActivity() {
  * 7: ProfileScreen (Trang Hồ sơ cá nhân)
  */
 @Composable
-fun MainApp() {
+fun MainApp(
+    isDarkMode: Boolean = false,
+    onThemeChanged: (Boolean) -> Unit = {}
+) {
     val authUser = remember { FirebaseAuth.getInstance().currentUser }
     var currentScreen by remember { mutableStateOf(if (authUser != null) 6 else 1) }
     var listCategory by remember { mutableStateOf<String?>(null) }
@@ -397,6 +401,8 @@ fun MainApp() {
                 // 12. Màn hình Menu
                 12 -> MenuScreen(
                     userData = profileUser,
+                    isDarkMode = isDarkMode,
+                    onThemeChanged = onThemeChanged,
                     onBack = { currentScreen = 6 },
                     onOpenTaskList = {
                         listCategory = null
@@ -424,8 +430,10 @@ fun MainApp() {
                     onGoToRegister = { currentScreen = 11 }
                 )
 
-                // 15. Màn hình Cài đặt (Thông báo On/Off, Báo cáo sự cố, Trung tâm trợ giúp)
+                // 15. Màn hình Cài đặt (Thông báo On/Off, Chế độ tối, Báo cáo sự cố, Trung tâm trợ giúp)
                 15 -> ActualSettingsScreen(
+                    isDarkMode = isDarkMode,
+                    onThemeChanged = onThemeChanged,
                     onBack = { currentScreen = 12 }
                 )
             }
