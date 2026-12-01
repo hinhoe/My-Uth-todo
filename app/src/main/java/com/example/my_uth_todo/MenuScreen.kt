@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.my_uth_todo.ui.theme.getAppColors
 
 @Composable
 fun MenuScreen(
@@ -39,11 +40,12 @@ fun MenuScreen(
     var showLanguageDialog by remember { mutableStateOf(false) }
     var showThemeDialog by remember { mutableStateOf(false) }
     var selectedTheme by remember { mutableStateOf(if (isDarkMode) "Tối (Dark)" else "Sáng (Light)") }
+    val colors = getAppColors(isDarkMode)
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFF8FAFC))
+            .background(colors.background)
             .padding(20.dp)
     ) {
         // Top bar
@@ -77,7 +79,7 @@ fun MenuScreen(
                 text = "Menu",
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color(0xFF0F172A)
+                color = colors.textPrimary
             )
             Spacer(modifier = Modifier.weight(1f))
         }
@@ -87,7 +89,7 @@ fun MenuScreen(
         // 1. Thẻ Profile người dùng (bấm vào để vào trang Hồ sơ)
         Card(
             shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
+            colors = CardDefaults.cardColors(containerColor = colors.surface),
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable { onOpenProfile() }
@@ -122,13 +124,13 @@ fun MenuScreen(
                             text = userData.name.ifBlank { "Người dùng UTH" },
                             fontSize = 17.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF0F172A)
+                            color = colors.textPrimary
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = userData.email.ifBlank { "chưa có email" },
                             fontSize = 13.sp,
-                            color = Color(0xFF64748B)
+                            color = colors.textSecondary
                         )
                     }
                 }
@@ -136,7 +138,7 @@ fun MenuScreen(
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                     contentDescription = null,
-                    tint = Color(0xFF94A3B8)
+                    tint = colors.textSecondary
                 )
             }
         }
@@ -146,7 +148,7 @@ fun MenuScreen(
         // 2. Thẻ Cài đặt (chuyển sang trang Cài đặt riêng)
         Card(
             shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
+            colors = CardDefaults.cardColors(containerColor = colors.surface),
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable { onOpenSettings() }
@@ -161,9 +163,9 @@ fun MenuScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(imageVector = Icons.Default.Settings, contentDescription = null, tint = Color(0xFF2563EB))
                     Spacer(modifier = Modifier.width(16.dp))
-                    Text("Cài đặt", fontSize = 16.sp, fontWeight = FontWeight.Medium, color = Color(0xFF0F172A))
+                    Text("Cài đặt", fontSize = 16.sp, fontWeight = FontWeight.Medium, color = colors.textPrimary)
                 }
-                Icon(imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = Color(0xFF94A3B8))
+                Icon(imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = colors.textSecondary)
             }
         }
 
@@ -172,7 +174,7 @@ fun MenuScreen(
         // 3. Thẻ các mục chức năng (Lịch hẹn, Danh sách, Giao diện, Ngôn ngữ)
         Card(
             shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
+            colors = CardDefaults.cardColors(containerColor = colors.surface),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
@@ -188,12 +190,12 @@ fun MenuScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(imageVector = Icons.Default.Schedule, contentDescription = null, tint = Color(0xFF2563EB))
                         Spacer(modifier = Modifier.width(16.dp))
-                        Text("Lịch hẹn", fontSize = 16.sp, fontWeight = FontWeight.Medium, color = Color(0xFF0F172A))
+                        Text("Lịch hẹn", fontSize = 16.sp, fontWeight = FontWeight.Medium, color = colors.textPrimary)
                     }
-                    Icon(imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = Color(0xFF94A3B8))
+                    Icon(imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = colors.textSecondary)
                 }
 
-                HorizontalDivider(color = Color(0xFFE2E8F0))
+                HorizontalDivider(color = colors.border)
 
                 // Danh sách
                 Row(
@@ -207,12 +209,12 @@ fun MenuScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(imageVector = Icons.AutoMirrored.Filled.FormatListBulleted, contentDescription = null, tint = Color(0xFF2563EB))
                         Spacer(modifier = Modifier.width(16.dp))
-                        Text("Danh sách", fontSize = 16.sp, fontWeight = FontWeight.Medium, color = Color(0xFF0F172A))
+                        Text("Danh sách", fontSize = 16.sp, fontWeight = FontWeight.Medium, color = colors.textPrimary)
                     }
-                    Icon(imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = Color(0xFF94A3B8))
+                    Icon(imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = colors.textSecondary)
                 }
 
-                HorizontalDivider(color = Color(0xFFE2E8F0))
+                HorizontalDivider(color = colors.border)
 
                 // Giao diện
                 Row(
@@ -226,16 +228,16 @@ fun MenuScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(imageVector = Icons.Default.DarkMode, contentDescription = null, tint = Color(0xFF2563EB))
                         Spacer(modifier = Modifier.width(16.dp))
-                        Text("Giao diện", fontSize = 16.sp, fontWeight = FontWeight.Medium, color = Color(0xFF0F172A))
+                        Text("Giao diện", fontSize = 16.sp, fontWeight = FontWeight.Medium, color = colors.textPrimary)
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(selectedTheme, fontSize = 14.sp, color = Color(0xFF64748B))
+                        Text(selectedTheme, fontSize = 14.sp, color = colors.textSecondary)
                         Spacer(modifier = Modifier.width(4.dp))
-                        Icon(imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = Color(0xFF94A3B8))
+                        Icon(imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = colors.textSecondary)
                     }
                 }
 
-                HorizontalDivider(color = Color(0xFFE2E8F0))
+                HorizontalDivider(color = colors.border)
 
                 // Ngôn ngữ
                 Row(
@@ -249,12 +251,12 @@ fun MenuScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(imageVector = Icons.Default.Language, contentDescription = null, tint = Color(0xFF2563EB))
                         Spacer(modifier = Modifier.width(16.dp))
-                        Text("Ngôn ngữ", fontSize = 16.sp, fontWeight = FontWeight.Medium, color = Color(0xFF0F172A))
+                        Text("Ngôn ngữ", fontSize = 16.sp, fontWeight = FontWeight.Medium, color = colors.textPrimary)
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(selectedLanguage, fontSize = 14.sp, color = Color(0xFF64748B))
+                        Text(selectedLanguage, fontSize = 14.sp, color = colors.textSecondary)
                         Spacer(modifier = Modifier.width(4.dp))
-                        Icon(imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = Color(0xFF94A3B8))
+                        Icon(imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = colors.textSecondary)
                     }
                 }
             }
@@ -286,10 +288,10 @@ fun MenuScreen(
             text = {
                 Column {
                     TextButton(onClick = { selectedLanguage = "Tiếng Việt"; showLanguageDialog = false }) {
-                        Text("Tiếng Việt", fontSize = 16.sp, color = if (selectedLanguage == "Tiếng Việt") Color(0xFF2563EB) else Color(0xFF0F172A))
+                        Text("Tiếng Việt", fontSize = 16.sp, color = if (selectedLanguage == "Tiếng Việt") Color(0xFF2563EB) else colors.textPrimary)
                     }
                     TextButton(onClick = { selectedLanguage = "English"; showLanguageDialog = false }) {
-                        Text("English", fontSize = 16.sp, color = if (selectedLanguage == "English") Color(0xFF2563EB) else Color(0xFF0F172A))
+                        Text("English", fontSize = 16.sp, color = if (selectedLanguage == "English") Color(0xFF2563EB) else colors.textPrimary)
                     }
                 }
             },
@@ -312,14 +314,14 @@ fun MenuScreen(
                         showThemeDialog = false
                         onThemeChanged(false)
                     }) {
-                        Text("Sáng (Light)", fontSize = 16.sp, color = if (selectedTheme == "Sáng (Light)") Color(0xFF2563EB) else Color(0xFF0F172A))
+                        Text("Sáng (Light)", fontSize = 16.sp, color = if (selectedTheme == "Sáng (Light)") Color(0xFF2563EB) else colors.textPrimary)
                     }
                     TextButton(onClick = {
                         selectedTheme = "Tối (Dark)"
                         showThemeDialog = false
                         onThemeChanged(true)
                     }) {
-                        Text("Tối (Dark)", fontSize = 16.sp, color = if (selectedTheme == "Tối (Dark)") Color(0xFF2563EB) else Color(0xFF0F172A))
+                        Text("Tối (Dark)", fontSize = 16.sp, color = if (selectedTheme == "Tối (Dark)") Color(0xFF2563EB) else colors.textPrimary)
                     }
                 }
             },

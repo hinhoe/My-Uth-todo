@@ -21,6 +21,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.my_uth_todo.ui.theme.getAppColors
 
 @Composable
 fun ActualSettingsScreen(
@@ -30,11 +31,12 @@ fun ActualSettingsScreen(
 ) {
     var notificationsEnabled by remember { mutableStateOf(true) }
     val context = LocalContext.current
+    val colors = getAppColors(isDarkMode)
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFF8FAFC))
+            .background(colors.background)
             .padding(20.dp)
     ) {
         Row(
@@ -67,7 +69,7 @@ fun ActualSettingsScreen(
                 text = "Cài đặt",
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color(0xFF0F172A)
+                color = colors.textPrimary
             )
             Spacer(modifier = Modifier.weight(1f))
         }
@@ -76,7 +78,7 @@ fun ActualSettingsScreen(
 
         Card(
             shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
+            colors = CardDefaults.cardColors(containerColor = colors.surface),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
@@ -91,7 +93,7 @@ fun ActualSettingsScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(imageVector = Icons.Default.Notifications, contentDescription = null, tint = Color(0xFF2563EB))
                         Spacer(modifier = Modifier.width(16.dp))
-                        Text("Thông báo", fontSize = 16.sp, fontWeight = FontWeight.Medium, color = Color(0xFF0F172A))
+                        Text("Thông báo", fontSize = 16.sp, fontWeight = FontWeight.Medium, color = colors.textPrimary)
                     }
                     Switch(
                         checked = notificationsEnabled,
@@ -102,7 +104,7 @@ fun ActualSettingsScreen(
                     )
                 }
 
-                HorizontalDivider(color = Color(0xFFE2E8F0))
+                HorizontalDivider(color = colors.border)
 
                 // Chế độ tối (Dark Mode)
                 Row(
@@ -115,7 +117,7 @@ fun ActualSettingsScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(imageVector = Icons.Default.DarkMode, contentDescription = null, tint = Color(0xFF2563EB))
                         Spacer(modifier = Modifier.width(16.dp))
-                        Text("Chế độ tối (Dark Mode)", fontSize = 16.sp, fontWeight = FontWeight.Medium, color = Color(0xFF0F172A))
+                        Text("Chế độ tối (Dark Mode)", fontSize = 16.sp, fontWeight = FontWeight.Medium, color = colors.textPrimary)
                     }
                     Switch(
                         checked = isDarkMode,
@@ -126,7 +128,7 @@ fun ActualSettingsScreen(
                     )
                 }
 
-                HorizontalDivider(color = Color(0xFFE2E8F0))
+                HorizontalDivider(color = colors.border)
 
                 // Báo cáo sự cố
                 Row(
@@ -140,10 +142,10 @@ fun ActualSettingsScreen(
                 ) {
                     Icon(imageVector = Icons.Default.ReportProblem, contentDescription = null, tint = Color(0xFFDC2626))
                     Spacer(modifier = Modifier.width(16.dp))
-                    Text("Báo cáo sự cố", fontSize = 16.sp, fontWeight = FontWeight.Medium, color = Color(0xFF0F172A))
+                    Text("Báo cáo sự cố", fontSize = 16.sp, fontWeight = FontWeight.Medium, color = colors.textPrimary)
                 }
 
-                HorizontalDivider(color = Color(0xFFE2E8F0))
+                HorizontalDivider(color = colors.border)
 
                 // Trung tâm trợ giúp
                 Row(
@@ -157,7 +159,7 @@ fun ActualSettingsScreen(
                 ) {
                     Icon(imageVector = Icons.AutoMirrored.Filled.Help, contentDescription = null, tint = Color(0xFF2563EB))
                     Spacer(modifier = Modifier.width(16.dp))
-                    Text("Trung tâm trợ giúp", fontSize = 16.sp, fontWeight = FontWeight.Medium, color = Color(0xFF0F172A))
+                    Text("Trung tâm trợ giúp", fontSize = 16.sp, fontWeight = FontWeight.Medium, color = colors.textPrimary)
                 }
             }
         }

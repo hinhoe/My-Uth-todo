@@ -315,6 +315,7 @@ fun MainApp(
                 6 -> HomeScreen(
                     userData = currentUser,
                     tasks = listTasks,
+                    isDarkMode = isDarkMode,
                     onOpenProfile = { currentScreen = 7 },
                     onOpenTaskList = { category ->
                         listCategory = category

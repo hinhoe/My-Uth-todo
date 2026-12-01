@@ -56,6 +56,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.my_uth_todo.ui.theme.getAppColors
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
@@ -71,6 +72,7 @@ import java.util.Locale
 fun HomeScreen(
     userData: UserData = UserData(),
     tasks: List<ListTask>,
+    isDarkMode: Boolean = false,
     onOpenProfile: () -> Unit,
     onOpenTaskList: (String?) -> Unit,
     onOpenTask: (Int) -> Unit,
@@ -80,6 +82,7 @@ fun HomeScreen(
     onOpenSettings: () -> Unit = {}
 ) {
     val fcmNotice by FcmMessageStore.latest.collectAsState()
+    val colors = getAppColors(isDarkMode)
     val currentDate = remember {
         val vietnameseLocale = Locale("vi", "VN")
         SimpleDateFormat("EEEE, d 'tháng' M", vietnameseLocale)
@@ -109,10 +112,11 @@ fun HomeScreen(
     val progressPercent = if (totalCount > 0) (completedCount * 100 / totalCount) else 0
     val studyRemaining = tasks.count { it.category == "Học tập" && !it.isDone }
     val lifeRemaining = tasks.count { it.category == "Cuộc sống" && !it.isDone }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFF8FAFC))
+            .background(colors.background)
     ) {
         Column(
             modifier = Modifier
@@ -121,7 +125,7 @@ fun HomeScreen(
                 .padding(horizontal = 20.dp)
                 .padding(top = 16.dp, bottom = 90.dp)
         ) {
-            // 1. Header: Avatar (bấm để xem Hồ sơ) + Lời chào + Chuông thông báo
+            // 1. Header: Avatar + Lời chào + Cài đặt + Thông báo
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -133,7 +137,6 @@ fun HomeScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.weight(1f)
                 ) {
-                    // Ô tròn bên trái đại diện hồ sơ - Bấm để chuyển sang trang Hồ sơ
                     Box(
                         modifier = Modifier
                             .size(46.dp)
@@ -156,13 +159,13 @@ fun HomeScreen(
                         Text(
                             text = currentDate,
                             fontSize = 13.sp,
-                            color = Color(0xFF64748B)
+                            color = colors.textSecondary
                         )
                         Text(
                             text = userData.getGreeting(),
                             fontSize = 20.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF0F172A)
+                            color = colors.textPrimary
                         )
                     }
                 }
@@ -177,14 +180,14 @@ fun HomeScreen(
                         modifier = Modifier
                             .size(42.dp)
                             .shadow(elevation = 2.dp, shape = CircleShape)
-                            .background(Color.White, CircleShape)
+                            .background(colors.surface, CircleShape)
                             .clickable { onOpenSettings() },
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Default.Settings,
                             contentDescription = "Cài đặt",
-                            tint = Color(0xFF0F172A),
+                            tint = colors.textPrimary,
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -194,17 +197,16 @@ fun HomeScreen(
                         modifier = Modifier
                             .size(42.dp)
                             .shadow(elevation = 2.dp, shape = CircleShape)
-                            .background(Color.White, CircleShape)
+                            .background(colors.surface, CircleShape)
                             .clickable { onOpenNotifications() },
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.Notifications,
                             contentDescription = "Thông báo",
-                            tint = Color(0xFF0F172A),
+                            tint = colors.textPrimary,
                             modifier = Modifier.size(22.dp)
                         )
-                        // Chấm đỏ thông báo
                         Box(
                             modifier = Modifier
                                 .size(8.dp)
@@ -217,7 +219,7 @@ fun HomeScreen(
 
             Spacer(modifier = Modifier.height(18.dp))
 
-            // 2. Banner Tiến độ hôm nay (2/4 việc, 50%)
+            // 2. Banner Tiến độ hôm nay
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -250,24 +252,21 @@ fun HomeScreen(
                         )
                     }
 
-                    // Biểu đồ tròn hiển thị phần trăm
                     Box(
                         modifier = Modifier.size(76.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Canvas(modifier = Modifier.fillMaxSize()) {
                             val strokeWidth = 9.dp.toPx()
-                            // Vòng nền mờ
                             drawCircle(
                                 color = Color.White.copy(alpha = 0.25f),
-                                style = Stroke(width = strokeWidth)
+                                radius = size.minDimension / 2 - strokeWidth / 2,
+                                style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
                             )
-                            // Vòng tiến độ
-                            val sweepAngle = (progressPercent / 100f) * 360f
                             drawArc(
                                 color = Color.White,
                                 startAngle = -90f,
-                                sweepAngle = sweepAngle,
+                                sweepAngle = (progressPercent * 3.6f),
                                 useCenter = false,
                                 style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
                             )
@@ -282,63 +281,39 @@ fun HomeScreen(
                 }
             }
 
-            if (remoteConfigMessage.isNotBlank()) {
-                Spacer(modifier = Modifier.height(12.dp))
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(14.dp),
-                    color = Color(0xFFEFF6FF)
-                ) {
-                    Column(modifier = Modifier.padding(14.dp)) {
-                        Text(
-                            text = "Thông báo từ Firebase Remote Config",
-                            fontSize = 12.sp,
-                            color = Color(0xFF1D4ED8),
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = remoteConfigMessage,
-                            fontSize = 14.sp,
-                            color = Color(0xFF0F172A)
-                        )
-                    }
-                }
-            }
-
-            fcmNotice?.let { notice ->
-                Spacer(modifier = Modifier.height(12.dp))
+            if (fcmNotice != null) {
+                Spacer(modifier = Modifier.height(14.dp))
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { FcmMessageStore.clear() },
                     shape = RoundedCornerShape(14.dp),
-                    color = Color(0xFFFFF7ED)
+                    color = if (isDarkMode) Color(0xFF332314) else Color(0xFFFFF7ED)
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Text(
                             text = "Thông báo Firebase Cloud Messaging",
                             fontSize = 12.sp,
-                            color = Color(0xFFC2410C),
+                            color = Color(0xFFEA580C),
                             fontWeight = FontWeight.SemiBold
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = notice.title,
+                            text = fcmNotice?.title.orEmpty(),
                             fontSize = 14.sp,
-                            color = Color(0xFF0F172A),
+                            color = colors.textPrimary,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = notice.body,
+                            text = fcmNotice?.body.orEmpty(),
                             fontSize = 14.sp,
-                            color = Color(0xFF0F172A)
+                            color = colors.textPrimary
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = "Chạm để ẩn",
                             fontSize = 11.sp,
-                            color = Color(0xFF64748B)
+                            color = colors.textSecondary
                         )
                     }
                 }
@@ -355,14 +330,14 @@ fun HomeScreen(
                 Surface(
                     modifier = Modifier.weight(1f).clickable { onOpenTaskList("Học tập") },
                     shape = RoundedCornerShape(18.dp),
-                    color = Color.White,
+                    color = colors.surface,
                     shadowElevation = 1.dp
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Box(
                             modifier = Modifier
                                 .size(40.dp)
-                                .background(Color(0xFFEFF6FF), RoundedCornerShape(12.dp)),
+                                .background(if (isDarkMode) Color(0xFF1E3A8A) else Color(0xFFEFF6FF), RoundedCornerShape(12.dp)),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
@@ -377,13 +352,13 @@ fun HomeScreen(
                             text = "Học tập",
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF0F172A)
+                            color = colors.textPrimary
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = "$studyRemaining việc còn lại",
                             fontSize = 13.sp,
-                            color = Color(0xFF64748B)
+                            color = colors.textSecondary
                         )
                     }
                 }
@@ -392,14 +367,14 @@ fun HomeScreen(
                 Surface(
                     modifier = Modifier.weight(1f).clickable { onOpenTaskList("Cuộc sống") },
                     shape = RoundedCornerShape(18.dp),
-                    color = Color.White,
+                    color = colors.surface,
                     shadowElevation = 1.dp
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Box(
                             modifier = Modifier
                                 .size(40.dp)
-                                .background(Color(0xFFFFF7ED), RoundedCornerShape(12.dp)),
+                                .background(if (isDarkMode) Color(0xFF431407) else Color(0xFFFFF7ED), RoundedCornerShape(12.dp)),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
@@ -414,13 +389,13 @@ fun HomeScreen(
                             text = "Cuộc sống",
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF0F172A)
+                            color = colors.textPrimary
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = "$lifeRemaining việc còn lại",
                             fontSize = 13.sp,
-                            color = Color(0xFF64748B)
+                            color = colors.textSecondary
                         )
                     }
                 }
@@ -438,107 +413,114 @@ fun HomeScreen(
                     text = "Việc hôm nay",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFF0F172A)
+                    color = colors.textPrimary
                 )
                 Text(
-                    modifier = Modifier.clickable { onOpenTaskList(null) },
                     text = "Xem tất cả",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = Color(0xFF2563EB)
+                    color = Color(0xFF2563EB),
+                    modifier = Modifier.clickable { onOpenTaskList(null) }
                 )
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
-            // Hiển thị từng TaskItem theo mô hình OOP
-            todayTasks.forEach { task ->
-                Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 10.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .clickable { onOpenTask(task.id) },
-                    shape = RoundedCornerShape(16.dp),
-                    color = Color.White,
-                    shadowElevation = 1.dp
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 14.dp, vertical = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        // Nút tròn check hoàn thành
-                        if (task.isDone) {
-                            Box(
+            if (todayTasks.isEmpty()) {
+                Text(
+                    text = "Không có công việc nào.",
+                    fontSize = 14.sp,
+                    color = colors.textSecondary,
+                    modifier = Modifier.padding(vertical = 12.dp)
+                )
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    todayTasks.forEach { task ->
+                        Surface(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { onOpenTask(task.id) },
+                            shape = RoundedCornerShape(16.dp),
+                            color = colors.surface,
+                            shadowElevation = 1.dp
+                        ) {
+                            Row(
                                 modifier = Modifier
-                                    .size(24.dp)
-                                    .clip(CircleShape)
-                                    .background(Color(0xFF2563EB))
-                                    .clickable { onToggleTask(task.id) },
-                                contentAlignment = Alignment.Center
+                                    .fillMaxWidth()
+                                    .padding(16.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Icon(
-                                    imageVector = Icons.Default.Check,
-                                    contentDescription = null,
-                                    tint = Color.White,
-                                    modifier = Modifier.size(15.dp)
-                                )
-                            }
-                        } else {
-                            Box(
-                                modifier = Modifier
-                                    .size(24.dp)
-                                    .border(2.dp, Color(0xFFCBD5E1), CircleShape)
-                                    .clickable { onToggleTask(task.id) }
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.width(14.dp))
-
-                        // Nội dung công việc + Thể loại + Giờ
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = task.title,
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = if (task.isDone) Color(0xFF64748B) else Color(0xFF0F172A),
-                                textDecoration = if (task.isDone) TextDecoration.LineThrough else TextDecoration.None
-                            )
-                            Spacer(modifier = Modifier.height(6.dp))
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                val isStudy = task.category == "Học tập"
-                                Box(
-                                    modifier = Modifier
-                                        .background(
-                                            color = if (isStudy) Color(0xFFDBEAFE) else Color(0xFFFFEDD5),
-                                            shape = RoundedCornerShape(6.dp)
-                                        )
-                                        .padding(horizontal = 8.dp, vertical = 3.dp)
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.weight(1f)
                                 ) {
-                                    Text(
-                                        text = task.category,
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.Medium,
-                                        color = if (isStudy) Color(0xFF1D4ED8) else Color(0xFFC2410C)
-                                    )
+                                    // Checkbox tròn
+                                    Box(
+                                        modifier = Modifier
+                                            .size(26.dp)
+                                            .clip(CircleShape)
+                                            .background(if (task.isDone) Color(0xFF2563EB) else colors.background)
+                                            .border(2.dp, if (task.isDone) Color(0xFF2563EB) else Color(0xFFCBD5E1), CircleShape)
+                                            .clickable { onToggleTask(task.id) },
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        if (task.isDone) {
+                                            Icon(
+                                                imageVector = Icons.Default.Check,
+                                                contentDescription = "Hoàn thành",
+                                                tint = Color.White,
+                                                modifier = Modifier.size(16.dp)
+                                            )
+                                        }
+                                    }
+
+                                    Spacer(modifier = Modifier.width(14.dp))
+
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = task.title,
+                                            fontSize = 15.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = if (task.isDone) colors.textSecondary else colors.textPrimary,
+                                            textDecoration = if (task.isDone) TextDecoration.LineThrough else TextDecoration.None
+                                        )
+                                        Spacer(modifier = Modifier.height(6.dp))
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            val isStudy = task.category == "Học tập"
+                                            Box(
+                                                modifier = Modifier
+                                                    .background(
+                                                        color = if (isStudy) (if (isDarkMode) Color(0xFF1E3A8A) else Color(0xFFDBEAFE)) else (if (isDarkMode) Color(0xFF431407) else Color(0xFFFFEDD5)),
+                                                        shape = RoundedCornerShape(6.dp)
+                                                    )
+                                                    .padding(horizontal = 8.dp, vertical = 3.dp)
+                                            ) {
+                                                Text(
+                                                    text = task.category,
+                                                    fontSize = 11.sp,
+                                                    fontWeight = FontWeight.Medium,
+                                                    color = if (isStudy) Color(0xFF1D4ED8) else Color(0xFFC2410C)
+                                                )
+                                            }
+                                            Spacer(modifier = Modifier.width(8.dp))
+                                            Text(
+                                                text = task.dueText.substringAfterLast(", "),
+                                                fontSize = 12.sp,
+                                                color = colors.textSecondary
+                                            )
+                                        }
+                                    }
                                 }
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(
-                                    text = task.dueText.substringAfterLast(", "),
-                                    fontSize = 12.sp,
-                                    color = Color(0xFF64748B)
+
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                    contentDescription = null,
+                                    tint = colors.textSecondary,
+                                    modifier = Modifier.size(20.dp)
                                 )
                             }
                         }
-
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                            contentDescription = null,
-                            tint = Color(0xFF94A3B8),
-                            modifier = Modifier.size(20.dp)
-                        )
                     }
                 }
             }
@@ -550,7 +532,7 @@ fun HomeScreen(
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .height(70.dp),
-            color = Color.White,
+            color = colors.surface,
             shadowElevation = 10.dp
         ) {
             Row(
@@ -560,7 +542,6 @@ fun HomeScreen(
                 horizontalArrangement = Arrangement.SpaceAround,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Tab Trang chủ (Đang chọn)
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier.clickable { }
@@ -574,7 +555,6 @@ fun HomeScreen(
                     Text(text = "Trang chủ", fontSize = 11.sp, color = Color(0xFF2563EB), fontWeight = FontWeight.SemiBold)
                 }
 
-                // Tab Danh sách
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier.clickable { onOpenTaskList(null) }
@@ -582,18 +562,18 @@ fun HomeScreen(
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.FormatListBulleted,
                         contentDescription = "Danh sách",
-                        tint = Color(0xFF64748B),
+                        tint = colors.textSecondary,
                         modifier = Modifier.size(24.dp)
                     )
-                    Text(text = "Danh sách", fontSize = 11.sp, color = Color(0xFF64748B))
+                    Text(text = "Danh sách", fontSize = 11.sp, color = colors.textSecondary)
                 }
 
-                // Nút Thêm ở chính giữa (+)
                 Box(
                     modifier = Modifier
                         .size(48.dp)
                         .shadow(elevation = 6.dp, shape = CircleShape)
-                        .background(Color(0xFF2563EB), CircleShape).clickable(onClick = onAddTask),
+                        .background(Color(0xFF2563EB), CircleShape)
+                        .clickable(onClick = onAddTask),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -604,7 +584,6 @@ fun HomeScreen(
                     )
                 }
 
-                // Tab Thông báo
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier.clickable { onOpenNotifications() }
@@ -612,13 +591,12 @@ fun HomeScreen(
                     Icon(
                         imageVector = Icons.Default.Notifications,
                         contentDescription = "Thông báo",
-                        tint = Color(0xFF64748B),
+                        tint = colors.textSecondary,
                         modifier = Modifier.size(24.dp)
                     )
-                    Text(text = "Thông báo", fontSize = 11.sp, color = Color(0xFF64748B))
+                    Text(text = "Thông báo", fontSize = 11.sp, color = colors.textSecondary)
                 }
 
-                // Tab Cài đặt
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier.clickable { onOpenSettings() }
@@ -626,20 +604,12 @@ fun HomeScreen(
                     Icon(
                         imageVector = Icons.Default.Tune,
                         contentDescription = "Cài đặt",
-                        tint = Color(0xFF64748B),
+                        tint = colors.textSecondary,
                         modifier = Modifier.size(24.dp)
                     )
-                    Text(text = "Cài đặt", fontSize = 11.sp, color = Color(0xFF64748B))
+                    Text(text = "Cài đặt", fontSize = 11.sp, color = colors.textSecondary)
                 }
             }
         }
     }
 }
-
-
-
-
-
-
-
-

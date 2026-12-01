@@ -56,3 +56,31 @@ fun MyuthtodoTheme(
         content = content
     )
 }
+
+data class AppColors(
+    val background: androidx.compose.ui.graphics.Color,
+    val surface: androidx.compose.ui.graphics.Color,
+    val textPrimary: androidx.compose.ui.graphics.Color,
+    val textSecondary: androidx.compose.ui.graphics.Color,
+    val border: androidx.compose.ui.graphics.Color
+)
+
+fun getAppColors(isDarkMode: Boolean): AppColors {
+    return if (isDarkMode) {
+        AppColors(
+            background = androidx.compose.ui.graphics.Color(0xFF0F172A),
+            surface = androidx.compose.ui.graphics.Color(0xFF1E293B),
+            textPrimary = androidx.compose.ui.graphics.Color(0xFFF1F5F9),
+            textSecondary = androidx.compose.ui.graphics.Color(0xFF94A3B8),
+            border = androidx.compose.ui.graphics.Color(0xFF334155)
+        )
+    } else {
+        AppColors(
+            background = androidx.compose.ui.graphics.Color(0xFFF8FAFC),
+            surface = androidx.compose.ui.graphics.Color.White,
+            textPrimary = androidx.compose.ui.graphics.Color(0xFF0F172A),
+            textSecondary = androidx.compose.ui.graphics.Color(0xFF64748B),
+            border = androidx.compose.ui.graphics.Color(0xFFE2E8F0)
+        )
+    }
+}
