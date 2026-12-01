@@ -99,7 +99,11 @@ fun HomeScreen(
         }
     }
 
-    val todayTasks = tasks.filter { it.dueText.startsWith("Hôm nay,") }
+    val todayTasks = tasks.sortedWith(
+        compareBy<ListTask> { it.isDone }
+            .thenByDescending { when(it.priority) { "high" -> 3; "medium" -> 2; else -> 1 } }
+            .thenBy { it.dueText }
+    ).take(5)
     val completedCount = todayTasks.count { it.isDone }
     val totalCount = todayTasks.size
     val progressPercent = if (totalCount > 0) (completedCount * 100 / totalCount) else 0

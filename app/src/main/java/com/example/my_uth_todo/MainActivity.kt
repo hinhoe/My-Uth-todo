@@ -119,35 +119,34 @@ fun MainApp() {
         batch.commit()
     }
 
-    fun loadTasksFromFirestore() {
+    fun listenTasksFromFirestore() {
         val uid = getUserId()
         val db = FirebaseFirestore.getInstance()
         db.collection("users").document(uid).collection("tasks")
-            .get()
-            .addOnSuccessListener { snapshot ->
-                val loaded = mutableListOf<ListTask>()
-                for (doc in snapshot.documents) {
-                    val task = doc.toObject(ListTask::class.java)
-                    if (task != null) loaded.add(task)
-                }
-                listTasks.clear()
-                if (loaded.isNotEmpty()) {
-                    listTasks.addAll(loaded.sortedBy { it.id })
-                } else {
-                    listTasks.addAll(sampleListTasks)
-                    saveTasksToFirestore()
-                }
-            }
-            .addOnFailureListener {
-                if (listTasks.isEmpty()) {
-                    listTasks.clear()
-                    listTasks.addAll(sampleListTasks)
+            .addSnapshotListener { snapshot, error ->
+                if (error != null) return@addSnapshotListener
+                if (snapshot != null) {
+                    val loaded = mutableListOf<ListTask>()
+                    for (doc in snapshot.documents) {
+                        val task = doc.toObject(ListTask::class.java)
+                        if (task != null) loaded.add(task)
+                    }
+                    if (loaded.isNotEmpty()) {
+                        val newSorted = loaded.sortedBy { it.id }
+                        if (listTasks.toList() != newSorted) {
+                            listTasks.clear()
+                            listTasks.addAll(newSorted)
+                        }
+                    } else if (listTasks.isEmpty()) {
+                        listTasks.addAll(sampleListTasks)
+                        saveTasksToFirestore()
+                    }
                 }
             }
     }
 
     LaunchedEffect(Unit) {
-        loadTasksFromFirestore()
+        listenTasksFromFirestore()
     }
 
     fun updateLocalTask(updated: ListTask) {
@@ -190,7 +189,7 @@ fun MainApp() {
             avatarText = avatarText,
             isGoogleLinked = isGoogleLinked
         )
-        loadTasksFromFirestore()
+        listenTasksFromFirestore()
         currentScreen = 6
     }
 
@@ -301,7 +300,7 @@ fun MainApp() {
                             avatarText = "G",
                             isGoogleLinked = false
                         )
-                        loadTasksFromFirestore()
+                        listenTasksFromFirestore()
                         currentScreen = 6
                     },
                     onGoToRegister = { currentScreen = 11 },
