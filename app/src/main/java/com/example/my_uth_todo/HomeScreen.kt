@@ -603,7 +603,7 @@ fun HomeScreen(
                 // Tab Thông báo
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.clickable { }
+                    modifier = Modifier.clickable { onOpenNotifications() }
                 ) {
                     Icon(
                         imageVector = Icons.Default.Notifications,
@@ -617,7 +617,7 @@ fun HomeScreen(
                 // Tab Cài đặt
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.clickable { }
+                    modifier = Modifier.clickable { onOpenSettings() }
                 ) {
                     Icon(
                         imageVector = Icons.Default.Tune,

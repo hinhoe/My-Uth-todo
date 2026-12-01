@@ -12,6 +12,9 @@ data class UserData(
     val pendingCount: Int = 4,
     val completionPercentage: String = "33%"
 ) {
-    fun getGreeting(): String = "Chào $name!"
+    fun getGreeting(): String {
+        val displayName = if (name.isBlank() || name == "null") "Bạn" else name
+        return "Chào $displayName!"
+    }
     fun getFullEmail(): String = email
 }
