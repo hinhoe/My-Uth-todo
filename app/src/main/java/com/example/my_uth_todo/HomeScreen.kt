@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.School
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material3.Icon
@@ -75,7 +76,8 @@ fun HomeScreen(
     onOpenTask: (Int) -> Unit,
     onToggleTask: (Int) -> Unit,
     onAddTask: () -> Unit,
-    onOpenNotifications: () -> Unit = {}
+    onOpenNotifications: () -> Unit = {},
+    onOpenSettings: () -> Unit = {}
 ) {
     val fcmNotice by FcmMessageStore.latest.collectAsState()
     val currentDate = remember {
@@ -161,28 +163,51 @@ fun HomeScreen(
                     }
                 }
 
-                // Nút thông báo chuông
-                Box(
-                    modifier = Modifier
-                        .size(42.dp)
-                        .shadow(elevation = 2.dp, shape = CircleShape)
-                        .background(Color.White, CircleShape)
-                        .clickable { onOpenNotifications() },
-                    contentAlignment = Alignment.Center
+                // Hàng nút bên phải: Cài đặt + Thông báo
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Notifications,
-                        contentDescription = "Thông báo",
-                        tint = Color(0xFF0F172A),
-                        modifier = Modifier.size(22.dp)
-                    )
-                    // Chấm đỏ thông báo
+                    // Nút Cài đặt
                     Box(
                         modifier = Modifier
-                            .size(8.dp)
-                            .offset(x = 6.dp, y = (-6).dp)
-                            .background(Color(0xFFEF4444), CircleShape)
-                    )
+                            .size(42.dp)
+                            .shadow(elevation = 2.dp, shape = CircleShape)
+                            .background(Color.White, CircleShape)
+                            .clickable { onOpenSettings() },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Settings,
+                            contentDescription = "Cài đặt",
+                            tint = Color(0xFF0F172A),
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+
+                    // Nút thông báo chuông
+                    Box(
+                        modifier = Modifier
+                            .size(42.dp)
+                            .shadow(elevation = 2.dp, shape = CircleShape)
+                            .background(Color.White, CircleShape)
+                            .clickable { onOpenNotifications() },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Notifications,
+                            contentDescription = "Thông báo",
+                            tint = Color(0xFF0F172A),
+                            modifier = Modifier.size(22.dp)
+                        )
+                        // Chấm đỏ thông báo
+                        Box(
+                            modifier = Modifier
+                                .size(8.dp)
+                                .offset(x = 6.dp, y = (-6).dp)
+                                .background(Color(0xFFEF4444), CircleShape)
+                        )
+                    }
                 }
             }
 

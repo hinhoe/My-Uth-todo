@@ -31,8 +31,11 @@ fun NotificationScreen(
             .padding(20.dp)
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -55,14 +58,14 @@ fun NotificationScreen(
                 )
             }
 
-            Spacer(modifier = Modifier.weight(1f))
             Text(
                 text = "Thông báo",
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color(0xFF0F172A)
             )
-            Spacer(modifier = Modifier.weight(1f))
+
+            Spacer(modifier = Modifier.width(80.dp))
         }
 
         Spacer(modifier = Modifier.height(20.dp))

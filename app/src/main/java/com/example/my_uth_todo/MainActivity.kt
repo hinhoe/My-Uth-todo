@@ -324,7 +324,8 @@ fun MainApp() {
                         formReturnScreen = 6
                         currentScreen = 10
                     },
-                    onOpenNotifications = { currentScreen = 13 }
+                    onOpenNotifications = { currentScreen = 13 },
+                    onOpenSettings = { currentScreen = 12 }
                 )
 
                 // 8. Danh sách công việc
@@ -378,6 +379,7 @@ fun MainApp() {
                 7 -> ProfileScreen(
                     userData = profileUser,
                     onBackToHome = { currentScreen = 6 },
+                    onOpenSettings = { currentScreen = 12 },
                     onLogout = {
                         FirebaseAuth.getInstance().signOut()
                         currentUser = UserData()

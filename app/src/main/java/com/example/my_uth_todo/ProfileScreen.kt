@@ -22,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -38,6 +39,7 @@ import androidx.compose.ui.unit.sp
 fun ProfileScreen(
     userData: UserData = UserData(),
     onBackToHome: () -> Unit,
+    onOpenSettings: () -> Unit = {},
     onLogout: () -> Unit
 ) {
     // Dữ liệu biểu đồ thống kê tuần theo OOP DayProgressData
@@ -313,6 +315,40 @@ fun ProfileScreen(
         }
 
         Spacer(modifier = Modifier.weight(1f))
+
+        // Nút Cài đặt ứng dụng
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp)
+                .clip(RoundedCornerShape(26.dp))
+                .clickable { onOpenSettings() },
+            shape = RoundedCornerShape(26.dp),
+            color = Color.White,
+            border = BorderStroke(1.dp, Color(0xFFE2E8F0))
+        ) {
+            Row(
+                modifier = Modifier.fillMaxSize(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Settings,
+                    contentDescription = "Cài đặt",
+                    tint = Color(0xFF2563EB),
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = "Cài đặt ứng dụng",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFF2563EB)
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(10.dp))
 
         // 5. Nút Đăng xuất ở cuối màn hình
         Surface(
