@@ -395,8 +395,8 @@ fun MainApp() {
                     onRegisterSuccess = { user -> showFirebaseUser(user, isGoogleLinked = false) }
                 )
 
-                // 12. Màn hình Cài đặt
-                12 -> SettingsScreen(
+                // 12. Màn hình Menu
+                12 -> MenuScreen(
                     userData = profileUser,
                     onBack = { currentScreen = 6 },
                     onOpenTaskList = {
@@ -404,6 +404,7 @@ fun MainApp() {
                         currentScreen = 8
                     },
                     onOpenProfile = { currentScreen = 7 },
+                    onOpenSettings = { currentScreen = 15 },
                     onLogout = {
                         FirebaseAuth.getInstance().signOut()
                         currentUser = UserData()
@@ -422,6 +423,11 @@ fun MainApp() {
                     onBackToLogin = { currentScreen = 5 },
                     onLoginSuccess = { user -> showFirebaseUser(user, isGoogleLinked = false) },
                     onGoToRegister = { currentScreen = 11 }
+                )
+
+                // 15. Màn hình Cài đặt (Thông báo On/Off, Báo cáo sự cố, Trung tâm trợ giúp)
+                15 -> ActualSettingsScreen(
+                    onBack = { currentScreen = 12 }
                 )
             }
         }
