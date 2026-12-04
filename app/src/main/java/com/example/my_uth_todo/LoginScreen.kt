@@ -1,31 +1,17 @@
 package com.example.my_uth_todo
 
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Email
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -35,6 +21,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.my_uth_todo.ui.theme.getAppColors
 
 /**
  * Màn hình Đăng nhập (LoginScreen)
@@ -50,17 +37,19 @@ data class LoginScreenData(
 
 @Composable
 fun LoginScreen(
+    isDarkMode: Boolean = false,
     onLoginWithGoogle: () -> Unit,
     onContinueAsGuest: () -> Unit,
     onGoToRegister: () -> Unit,
     onGoToEmailLogin: () -> Unit
 ) {
     val screenData = LoginScreenData()
+    val colors = getAppColors(isDarkMode)
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.White)
+            .background(colors.background)
             .padding(horizontal = 24.dp, vertical = 20.dp)
     ) {
         Spacer(modifier = Modifier.weight(0.5f))
@@ -126,7 +115,7 @@ fun LoginScreen(
             text = screenData.title,
             fontSize = 26.sp,
             fontWeight = FontWeight.Bold,
-            color = Color(0xFF0F172A),
+            color = colors.textPrimary,
             lineHeight = 34.sp
         )
 
@@ -135,13 +124,13 @@ fun LoginScreen(
         Text(
             text = screenData.description,
             fontSize = 14.sp,
-            color = Color(0xFF64748B),
+            color = colors.textSecondary,
             lineHeight = 22.sp
         )
 
         Spacer(modifier = Modifier.weight(0.8f))
 
-        // 1. Nút Tiếp tục với Google (dạng thẻ card)
+        // 1. Nút Tiếp tục với Google
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
@@ -149,8 +138,8 @@ fun LoginScreen(
                 .clip(RoundedCornerShape(20.dp))
                 .clickable { onLoginWithGoogle() },
             shape = RoundedCornerShape(20.dp),
-            color = Color.White,
-            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE2E8F0))
+            color = colors.surface,
+            border = BorderStroke(1.dp, colors.border)
         ) {
             Row(
                 modifier = Modifier.fillMaxSize(),
@@ -160,14 +149,14 @@ fun LoginScreen(
                 Box(
                     modifier = Modifier
                         .size(26.dp)
-                        .border(1.dp, Color(0xFFE2E8F0), CircleShape),
+                        .border(1.dp, colors.border, CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = "G",
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF334155)
+                        color = colors.textPrimary
                     )
                 }
 
@@ -177,14 +166,14 @@ fun LoginScreen(
                     text = screenData.googleButtonText,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = Color(0xFF0F172A)
+                    color = colors.textPrimary
                 )
             }
         }
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        // 2. Nút Đăng nhập bằng Email/Mật khẩu (dạng thẻ card giống Google)
+        // 2. Nút Đăng nhập bằng Email
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
@@ -192,8 +181,8 @@ fun LoginScreen(
                 .clip(RoundedCornerShape(20.dp))
                 .clickable { onGoToEmailLogin() },
             shape = RoundedCornerShape(20.dp),
-            color = Color.White,
-            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE2E8F0))
+            color = colors.surface,
+            border = BorderStroke(1.dp, colors.border)
         ) {
             Row(
                 modifier = Modifier.fillMaxSize(),
@@ -213,7 +202,7 @@ fun LoginScreen(
                     text = "Đăng nhập bằng Email",
                     fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = Color(0xFF0F172A)
+                    color = colors.textPrimary
                 )
             }
         }
@@ -235,7 +224,7 @@ fun LoginScreen(
 
         Spacer(modifier = Modifier.weight(0.5f))
 
-        // 4. Nút Dùng thử không cần tài khoản (ở dưới cùng)
+        // 4. Nút Dùng thử không cần tài khoản
         TextButton(
             onClick = onContinueAsGuest,
             modifier = Modifier.fillMaxWidth()

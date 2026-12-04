@@ -124,30 +124,34 @@ fun MainApp(
         ) { screen ->
             when (screen) {
                 // 1. Màn hình Chào (Splash)
-                1 -> Screen1(
+                1 -> SplashScreen(
                     onNext = { authViewModel.navigateTo(2) }
                 )
 
                 // 2. Màn hình Hướng dẫn 1
-                2 -> Screen2(
+                2 -> OnboardingStep1Screen(
+                    isDarkMode = isDarkMode,
                     onNext = { authViewModel.navigateTo(3) },
                     onSkip = { authViewModel.navigateTo(5) }
                 )
 
                 // 3. Màn hình Hướng dẫn 2
-                3 -> Screen3(
+                3 -> OnboardingStep2Screen(
+                    isDarkMode = isDarkMode,
                     onNext = { authViewModel.navigateTo(4) },
                     onSkip = { authViewModel.navigateTo(5) }
                 )
 
                 // 4. Màn hình Hướng dẫn 3
-                4 -> Screen4(
+                4 -> OnboardingStep3Screen(
+                    isDarkMode = isDarkMode,
                     onStart = { authViewModel.navigateTo(5) },
                     onSkip = { authViewModel.navigateTo(5) }
                 )
 
                 // 5. Trang Đăng nhập
                 5 -> LoginScreen(
+                    isDarkMode = isDarkMode,
                     onLoginWithGoogle = {
                         coroutineScope.launch {
                             try {
@@ -294,11 +298,13 @@ fun MainApp(
                     onLogout = {
                         authViewModel.logout()
                         taskViewModel.clearTasks()
+                        onThemeChanged(false)
                     }
                 )
 
                 // 11. Màn hình Đăng ký
                 11 -> RegisterScreen(
+                    isDarkMode = isDarkMode,
                     onBackToLogin = { authViewModel.navigateTo(5) },
                     onRegisterSuccess = { user -> authViewModel.setFirebaseUser(user, isGoogleLinked = false) }
                 )
@@ -318,6 +324,7 @@ fun MainApp(
                     onLogout = {
                         authViewModel.logout()
                         taskViewModel.clearTasks()
+                        onThemeChanged(false)
                     }
                 )
 
@@ -328,6 +335,7 @@ fun MainApp(
 
                 // 14. Màn hình Đăng nhập bằng Email
                 14 -> EmailLoginScreen(
+                    isDarkMode = isDarkMode,
                     onBackToLogin = { authViewModel.navigateTo(5) },
                     onLoginSuccess = { user -> authViewModel.setFirebaseUser(user, isGoogleLinked = false) },
                     onGoToRegister = { authViewModel.navigateTo(11) }

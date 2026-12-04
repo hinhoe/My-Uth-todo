@@ -2,24 +2,10 @@ package com.example.my_uth_todo
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -28,21 +14,26 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.my_uth_todo.ui.theme.getAppColors
 
-/** Màn hình 2: Onboarding 1. */
 @Composable
-fun Screen2(onNext: () -> Unit, onSkip: () -> Unit) {
+fun OnboardingStep3Screen(
+    isDarkMode: Boolean = false,
+    onStart: () -> Unit,
+    onSkip: () -> Unit
+) {
     val data = OnboardingData(
-        imageRes = R.drawable.img_onboarding1,
-        title = "Mọi việc, gọn trong một chỗ",
-        description = "Ghi lại mọi điều vào danh sách Todo, không lo quên việc nữa.",
-        buttonText = "Tiếp tục"
+        imageRes = R.drawable.img_onboarding3,
+        title = "Nhắc đúng lúc",
+        description = "Bật thông báo để UTH Todo nhắc bạn trước hạn chót.",
+        buttonText = "Bắt đầu ngay"
     )
+    val colors = getAppColors(isDarkMode)
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.White)
+            .background(colors.background)
             .padding(horizontal = 24.dp)
             .padding(top = 16.dp, bottom = 28.dp)
     ) {
@@ -64,12 +55,12 @@ fun Screen2(onNext: () -> Unit, onSkip: () -> Unit) {
                     text = "UTH Todo",
                     fontSize = 17.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFF0F172A)
+                    color = colors.textPrimary
                 )
             }
 
             TextButton(onClick = onSkip) {
-                Text(text = "Bỏ qua", fontSize = 14.sp, color = Color(0xFF64748B))
+                Text(text = "Bỏ qua", fontSize = 14.sp, color = colors.textSecondary)
             }
         }
 
@@ -79,7 +70,7 @@ fun Screen2(onNext: () -> Unit, onSkip: () -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .height(240.dp)
-                .background(Color(0xFFEEF2FF), shape = RoundedCornerShape(24.dp))
+                .background(colors.surface, shape = RoundedCornerShape(24.dp))
                 .padding(20.dp),
             contentAlignment = Alignment.Center
         ) {
@@ -99,7 +90,7 @@ fun Screen2(onNext: () -> Unit, onSkip: () -> Unit) {
             text = data.title,
             fontSize = 22.sp,
             fontWeight = FontWeight.Bold,
-            color = Color(0xFF0F172A),
+            color = colors.textPrimary,
             lineHeight = 30.sp
         )
 
@@ -108,7 +99,7 @@ fun Screen2(onNext: () -> Unit, onSkip: () -> Unit) {
         Text(
             text = data.description,
             fontSize = 14.sp,
-            color = Color(0xFF64748B),
+            color = colors.textSecondary,
             lineHeight = 22.sp
         )
 
@@ -123,40 +114,35 @@ fun Screen2(onNext: () -> Unit, onSkip: () -> Unit) {
         ) {
             Box(
                 modifier = Modifier
+                    .width(8.dp)
+                    .height(6.dp)
+                    .background(colors.border, RoundedCornerShape(3.dp))
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+            Box(
+                modifier = Modifier
+                    .width(8.dp)
+                    .height(6.dp)
+                    .background(colors.border, RoundedCornerShape(3.dp))
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+            Box(
+                modifier = Modifier
                     .width(28.dp)
                     .height(6.dp)
                     .background(Color(0xFF2563EB), RoundedCornerShape(3.dp))
             )
-            Spacer(modifier = Modifier.width(6.dp))
-            Box(
-                modifier = Modifier
-                    .width(8.dp)
-                    .height(6.dp)
-                    .background(Color(0xFFE2E8F0), RoundedCornerShape(3.dp))
-            )
-            Spacer(modifier = Modifier.width(6.dp))
-            Box(
-                modifier = Modifier
-                    .width(8.dp)
-                    .height(6.dp)
-                    .background(Color(0xFFE2E8F0), RoundedCornerShape(3.dp))
-            )
         }
 
         Button(
-            onClick = onNext,
+            onClick = onStart,
             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2563EB)),
             shape = RoundedCornerShape(26.dp),
             modifier = Modifier
                 .fillMaxWidth()
                 .height(52.dp)
         ) {
-            Text(
-                text = data.buttonText,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = Color.White
-            )
+            Text(text = data.buttonText, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
         }
     }
 }
