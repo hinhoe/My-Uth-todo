@@ -23,12 +23,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.my_uth_todo.ui.theme.getAppColors
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.UserProfileChangeRequest
 
 @Composable
 fun ProfileScreen(
     userData: UserData = UserData(),
+    isDarkMode: Boolean = false,
     onBackToHome: () -> Unit,
     onOpenSettings: () -> Unit = {},
     onUpdateUser: (UserData) -> Unit = {},
@@ -37,6 +39,7 @@ fun ProfileScreen(
     var isEditing by remember { mutableStateOf(false) }
     var editedName by remember { mutableStateOf(userData.name) }
     val context = LocalContext.current
+    val colors = getAppColors(isDarkMode)
 
     val weeklyData = listOf(
         DayProgressData("T2", heightDp = 52, isSecondary = true),
@@ -51,7 +54,7 @@ fun ProfileScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFF8FAFC))
+            .background(colors.background)
             .padding(horizontal = 20.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -88,7 +91,7 @@ fun ProfileScreen(
                 text = "Hồ sơ",
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color(0xFF0F172A)
+                color = colors.textPrimary
             )
 
             Spacer(modifier = Modifier.width(80.dp))
@@ -170,7 +173,7 @@ fun ProfileScreen(
                     text = userData.name,
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFF0F172A)
+                    color = colors.textPrimary
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Icon(
@@ -187,7 +190,7 @@ fun ProfileScreen(
         Text(
             text = userData.email,
             fontSize = 14.sp,
-            color = Color(0xFF64748B)
+            color = colors.textSecondary
         )
 
         Spacer(modifier = Modifier.height(10.dp))
@@ -195,7 +198,7 @@ fun ProfileScreen(
         if (userData.isGoogleLinked) {
             Row(
                 modifier = Modifier
-                    .background(Color(0xFFDCFCE7), RoundedCornerShape(16.dp))
+                    .background(if (isDarkMode) Color(0xFF064E3B) else Color(0xFFDCFCE7), RoundedCornerShape(16.dp))
                     .padding(horizontal = 12.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -210,7 +213,7 @@ fun ProfileScreen(
                     text = "Đã liên kết tài khoản Google",
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Medium,
-                    color = Color(0xFF15803D)
+                    color = if (isDarkMode) Color(0xFF6EE7B7) else Color(0xFF15803D)
                 )
             }
         }
@@ -225,7 +228,7 @@ fun ProfileScreen(
             Surface(
                 modifier = Modifier.weight(1f),
                 shape = RoundedCornerShape(16.dp),
-                color = Color.White,
+                color = colors.surface,
                 shadowElevation = 1.dp
             ) {
                 Column(
@@ -236,13 +239,13 @@ fun ProfileScreen(
                         text = "${userData.completedCount}",
                         fontSize = 22.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF0F172A)
+                        color = colors.textPrimary
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = "Việc đã xong",
                         fontSize = 12.sp,
-                        color = Color(0xFF64748B)
+                        color = colors.textSecondary
                     )
                 }
             }
@@ -250,7 +253,7 @@ fun ProfileScreen(
             Surface(
                 modifier = Modifier.weight(1f),
                 shape = RoundedCornerShape(16.dp),
-                color = Color.White,
+                color = colors.surface,
                 shadowElevation = 1.dp
             ) {
                 Column(
@@ -261,13 +264,13 @@ fun ProfileScreen(
                         text = "${userData.pendingCount}",
                         fontSize = 22.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF0F172A)
+                        color = colors.textPrimary
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = "Đang chờ",
                         fontSize = 12.sp,
-                        color = Color(0xFF64748B)
+                        color = colors.textSecondary
                     )
                 }
             }
@@ -275,7 +278,7 @@ fun ProfileScreen(
             Surface(
                 modifier = Modifier.weight(1f),
                 shape = RoundedCornerShape(16.dp),
-                color = Color.White,
+                color = colors.surface,
                 shadowElevation = 1.dp
             ) {
                 Column(
@@ -286,13 +289,13 @@ fun ProfileScreen(
                         text = userData.completionPercentage,
                         fontSize = 22.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF0F172A)
+                        color = colors.textPrimary
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = "Hoàn thành",
                         fontSize = 12.sp,
-                        color = Color(0xFF64748B)
+                        color = colors.textSecondary
                     )
                 }
             }
@@ -304,7 +307,7 @@ fun ProfileScreen(
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(20.dp),
-            color = Color.White,
+            color = colors.surface,
             shadowElevation = 1.dp
         ) {
             Column(modifier = Modifier.padding(18.dp)) {
@@ -317,12 +320,12 @@ fun ProfileScreen(
                         text = "Tuần này",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF0F172A)
+                        color = colors.textPrimary
                     )
                     Text(
                         text = "Việc xong mỗi ngày",
                         fontSize = 13.sp,
-                        color = Color(0xFF64748B)
+                        color = colors.textSecondary
                     )
                 }
 
@@ -343,7 +346,7 @@ fun ProfileScreen(
                             val barColor = when {
                                 dayData.isHighlighted -> Color(0xFF2563EB)
                                 dayData.isSecondary -> Color(0xFF93C5FD)
-                                else -> Color(0xFFE2E8F0)
+                                else -> colors.border
                             }
                             Box(
                                 modifier = Modifier
@@ -355,7 +358,7 @@ fun ProfileScreen(
                             Text(
                                 text = dayData.day,
                                 fontSize = 12.sp,
-                                color = Color(0xFF64748B),
+                                color = colors.textSecondary,
                                 fontWeight = FontWeight.Medium
                             )
                         }
@@ -374,8 +377,8 @@ fun ProfileScreen(
                 .clip(RoundedCornerShape(26.dp))
                 .clickable { onOpenSettings() },
             shape = RoundedCornerShape(26.dp),
-            color = Color.White,
-            border = BorderStroke(1.dp, Color(0xFFE2E8F0))
+            color = colors.surface,
+            border = BorderStroke(1.dp, colors.border)
         ) {
             Row(
                 modifier = Modifier.fillMaxSize(),
@@ -408,8 +411,8 @@ fun ProfileScreen(
                 .clip(RoundedCornerShape(26.dp))
                 .clickable { onLogout() },
             shape = RoundedCornerShape(26.dp),
-            color = Color.White,
-            border = BorderStroke(1.dp, Color(0xFFE2E8F0))
+            color = colors.surface,
+            border = BorderStroke(1.dp, colors.border)
         ) {
             Row(
                 modifier = Modifier.fillMaxSize(),

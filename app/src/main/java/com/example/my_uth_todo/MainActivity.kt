@@ -22,7 +22,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -33,8 +32,6 @@ import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
-import com.google.firebase.auth.FirebaseUser
-import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.messaging.FirebaseMessaging
 import com.example.my_uth_todo.ui.theme.MyuthtodoTheme
 import kotlinx.coroutines.launch
@@ -65,136 +62,50 @@ class MainActivity : ComponentActivity() {
             .addOnFailureListener { error -> Log.e("FCM_TOKEN", "Could not get FCM token", error) }
 
         setContent {
+            val authViewModel = remember { AuthViewModel() }
+            val taskViewModel = remember { TaskViewModel() }
             var isDarkMode by remember { mutableStateOf(false) }
+
+            LaunchedEffect(authViewModel.currentUser.email) {
+                taskViewModel.listenTasks(authViewModel.currentUser.email)
+            }
+
             MyuthtodoTheme(darkTheme = isDarkMode) {
-                MainApp(isDarkMode = isDarkMode, onThemeChanged = { isDarkMode = it })
+                MainApp(
+                    authViewModel = authViewModel,
+                    taskViewModel = taskViewModel,
+                    isDarkMode = isDarkMode,
+                    onThemeChanged = { isDarkMode = it }
+                )
             }
         }
     }
 }
 
 /**
- * Điều hướng giữa các màn hình:
- * 1: Screen1 (Splash Screen)
- * 2: Screen2 (Onboarding 1)
- * 3: Screen3 (Onboarding 2)
- * 4: Screen4 (Onboarding 3 - "Nhắc đúng lúc")
- * 5: LoginScreen (Trang Đăng nhập)
- * 6: HomeScreen (Trang chủ - Quản lý việc)
- * 7: ProfileScreen (Trang Hồ sơ cá nhân)
+ * Điều hướng giữa các màn hình (MVVM Architecture)
  */
 @Composable
 fun MainApp(
+    authViewModel: AuthViewModel = remember { AuthViewModel() },
+    taskViewModel: TaskViewModel = remember { TaskViewModel() },
     isDarkMode: Boolean = false,
     onThemeChanged: (Boolean) -> Unit = {}
 ) {
-    val authUser = remember { FirebaseAuth.getInstance().currentUser }
-    var currentScreen by remember { mutableStateOf(if (authUser != null) 6 else 1) }
     var listCategory by remember { mutableStateOf<String?>(null) }
-    val listTasks = remember { mutableStateListOf<ListTask>() }
     var selectedTask by remember { mutableStateOf<ListTask?>(null) }
     var formReturnScreen by remember { mutableStateOf(8) }
-    var currentUser by remember {
-        mutableStateOf(
-            if (authUser != null) {
-                val name = authUser.displayName ?: authUser.email?.substringBefore("@") ?: "Người dùng"
-                val avatarText = name.split(" ").filter { it.isNotBlank() }.take(2).joinToString("") { it.first().uppercase() }.ifBlank { "U" }
-                UserData(name = name, email = authUser.email.orEmpty(), avatarText = avatarText, isGoogleLinked = true)
-            } else UserData()
-        )
-    }
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
 
-    fun getUserId(): String {
-        return FirebaseAuth.getInstance().currentUser?.uid 
-            ?: currentUser.email.ifBlank { "guest" }.replace(".", "_")
-    }
-
-    fun saveTasksToFirestore() {
-        val uid = getUserId()
-        val db = FirebaseFirestore.getInstance()
-        val batch = db.batch()
-        val tasksRef = db.collection("users").document(uid).collection("tasks")
-        for (task in listTasks) {
-            val docRef = tasksRef.document(task.id.toString())
-            batch.set(docRef, task)
-        }
-        batch.commit()
-    }
-
-    fun listenTasksFromFirestore() {
-        val uid = getUserId()
-        val db = FirebaseFirestore.getInstance()
-        db.collection("users").document(uid).collection("tasks")
-            .addSnapshotListener { snapshot, error ->
-                if (error != null) return@addSnapshotListener
-                if (snapshot != null) {
-                    val loaded = mutableListOf<ListTask>()
-                    for (doc in snapshot.documents) {
-                        val task = doc.toObject(ListTask::class.java)
-                        if (task != null) loaded.add(task)
-                    }
-                    if (loaded.isNotEmpty()) {
-                        val newSorted = loaded.sortedBy { it.id }
-                        if (listTasks.toList() != newSorted) {
-                            listTasks.clear()
-                            listTasks.addAll(newSorted)
-                        }
-                    } else if (listTasks.isEmpty()) {
-                        listTasks.addAll(sampleListTasks)
-                        saveTasksToFirestore()
-                    }
-                }
-            }
-    }
-
-    LaunchedEffect(Unit) {
-        listenTasksFromFirestore()
-    }
-
-    fun updateLocalTask(updated: ListTask) {
-        val index = listTasks.indexOfFirst { it.id == updated.id }
-        if (index >= 0) {
-            listTasks[index] = updated
-        } else {
-            listTasks.add(updated)
-        }
-        if (selectedTask?.id == updated.id) selectedTask = updated
-        saveTasksToFirestore()
-    }
-
-    fun toggleTask(id: Int) {
-        val task = listTasks.firstOrNull { it.id == id } ?: return
-        updateLocalTask(task.copy(isDone = !task.isDone))
-    }
+    val currentScreen = authViewModel.currentScreen
+    val currentUser = authViewModel.currentUser
+    val listTasks = taskViewModel.listTasks
 
     fun openTask(id: Int) {
-        selectedTask = listTasks.firstOrNull { it.id == id }
+        selectedTask = listTasks.firstOrNull { id == it.id }
         if (selectedTask == null) return
-        currentScreen = 9
-    }
-
-    fun showFirebaseUser(firebaseUser: FirebaseUser, isGoogleLinked: Boolean) {
-        val displayName = firebaseUser.displayName
-            ?.takeIf { it.isNotBlank() }
-            ?: firebaseUser.email?.substringBefore("@")
-            ?: "Người dùng"
-        val avatarText = displayName
-            .split(" ")
-            .filter { it.isNotBlank() }
-            .take(2)
-            .joinToString("") { it.first().uppercase() }
-            .ifBlank { "U" }
-
-        currentUser = UserData(
-            name = displayName,
-            email = firebaseUser.email.orEmpty(),
-            avatarText = avatarText,
-            isGoogleLinked = isGoogleLinked
-        )
-        listenTasksFromFirestore()
-        currentScreen = 6
+        authViewModel.navigateTo(9)
     }
 
     val completedTasks = listTasks.count { it.isDone }
@@ -214,28 +125,28 @@ fun MainApp(
             when (screen) {
                 // 1. Màn hình Chào (Splash)
                 1 -> Screen1(
-                    onNext = { currentScreen = 2 }
+                    onNext = { authViewModel.navigateTo(2) }
                 )
 
                 // 2. Màn hình Hướng dẫn 1
                 2 -> Screen2(
-                    onNext = { currentScreen = 3 },
-                    onSkip = { currentScreen = 5 }
+                    onNext = { authViewModel.navigateTo(3) },
+                    onSkip = { authViewModel.navigateTo(5) }
                 )
 
                 // 3. Màn hình Hướng dẫn 2
                 3 -> Screen3(
-                    onNext = { currentScreen = 4 },
-                    onSkip = { currentScreen = 5 }
+                    onNext = { authViewModel.navigateTo(4) },
+                    onSkip = { authViewModel.navigateTo(5) }
                 )
 
-                // 4. Màn hình Hướng dẫn 3: Bấm "Bắt đầu ngay" -> Nhảy ra trang Đăng nhập
+                // 4. Màn hình Hướng dẫn 3
                 4 -> Screen4(
-                    onStart = { currentScreen = 5 },
-                    onSkip = { currentScreen = 5 }
+                    onStart = { authViewModel.navigateTo(5) },
+                    onSkip = { authViewModel.navigateTo(5) }
                 )
 
-                // 5. Trang Đăng nhập: Google hoặc dùng thử không cần tài khoản
+                // 5. Trang Đăng nhập
                 5 -> LoginScreen(
                     onLoginWithGoogle = {
                         coroutineScope.launch {
@@ -271,7 +182,7 @@ fun MainApp(
                                             }
 
                                             if (firebaseUser != null) {
-                                                showFirebaseUser(firebaseUser, isGoogleLinked = true)
+                                                authViewModel.setFirebaseUser(firebaseUser, isGoogleLinked = true)
                                             } else {
                                                 Toast.makeText(
                                                     context,
@@ -298,17 +209,10 @@ fun MainApp(
                         }
                     },
                     onContinueAsGuest = {
-                        currentUser = UserData(
-                            name = "Khách",
-                            email = "guest@example.com",
-                            avatarText = "G",
-                            isGoogleLinked = false
-                        )
-                        listenTasksFromFirestore()
-                        currentScreen = 6
+                        authViewModel.loginAsGuest()
                     },
-                    onGoToRegister = { currentScreen = 11 },
-                    onGoToEmailLogin = { currentScreen = 14 }
+                    onGoToRegister = { authViewModel.navigateTo(11) },
+                    onGoToEmailLogin = { authViewModel.navigateTo(14) }
                 )
 
                 // 6. Trang chủ
@@ -316,31 +220,31 @@ fun MainApp(
                     userData = currentUser,
                     tasks = listTasks,
                     isDarkMode = isDarkMode,
-                    onOpenProfile = { currentScreen = 7 },
+                    onOpenProfile = { authViewModel.navigateTo(7) },
                     onOpenTaskList = { category ->
                         listCategory = category
-                        currentScreen = 8
+                        authViewModel.navigateTo(8)
                     },
                     onOpenTask = { id -> openTask(id) },
-                    onToggleTask = { id -> toggleTask(id) },
+                    onToggleTask = { id -> taskViewModel.toggleTask(id, currentUser.email) },
                     onAddTask = {
                         selectedTask = null
                         formReturnScreen = 6
-                        currentScreen = 10
+                        authViewModel.navigateTo(10)
                     },
-                    onOpenNotifications = { currentScreen = 13 },
-                    onOpenSettings = { currentScreen = 12 }
+                    onOpenNotifications = { authViewModel.navigateTo(13) },
+                    onOpenSettings = { authViewModel.navigateTo(12) }
                 )
 
                 // 8. Danh sách công việc
                 8 -> TaskListScreen(
                     tasks = listTasks,
                     initialCategory = listCategory,
-                    onOpenHome = { currentScreen = 6 },
-                    onOpenNotifications = { currentScreen = 13 },
-                    onOpenSettings = { currentScreen = 12 },
-                    onAddTask = { selectedTask = null; formReturnScreen = 8; currentScreen = 10 },
-                    onToggleTask = { id -> toggleTask(id) },
+                    onOpenHome = { authViewModel.navigateTo(6) },
+                    onOpenNotifications = { authViewModel.navigateTo(13) },
+                    onOpenSettings = { authViewModel.navigateTo(12) },
+                    onAddTask = { selectedTask = null; formReturnScreen = 8; authViewModel.navigateTo(10) },
+                    onToggleTask = { id -> taskViewModel.toggleTask(id, currentUser.email) },
                     onOpenTask = { task -> openTask(task.id) }
                 )
 
@@ -348,14 +252,13 @@ fun MainApp(
                 9 -> selectedTask?.let { task ->
                     TaskDetailScreen(
                         task = task,
-                        onBack = { currentScreen = 8 },
-                        onEdit = { formReturnScreen = 9; currentScreen = 10 },
-                        onUpdateTask = { updated -> updateLocalTask(updated) },
+                        onBack = { authViewModel.navigateTo(8) },
+                        onEdit = { formReturnScreen = 9; authViewModel.navigateTo(10) },
+                        onUpdateTask = { updated -> taskViewModel.updateTask(updated, currentUser.email) },
                         onDeleteTask = { id ->
-                            listTasks.removeAll { it.id == id }
-                            saveTasksToFirestore()
+                            taskViewModel.deleteTask(id, currentUser.email)
                             selectedTask = null
-                            currentScreen = 8
+                            authViewModel.navigateTo(8)
                             Toast.makeText(context, "Đã xóa công việc", Toast.LENGTH_SHORT).show()
                         }
                     )
@@ -364,7 +267,7 @@ fun MainApp(
                 // 10. Thêm / sửa công việc
                 10 -> TaskFormScreen(
                     task = selectedTask,
-                    onCancel = { currentScreen = formReturnScreen },
+                    onCancel = { authViewModel.navigateTo(formReturnScreen) },
                     onSave = { savedTask ->
                         val newId = if (savedTask.id == 0) {
                             (listTasks.maxOfOrNull { it.id } ?: 0) + 1
@@ -372,31 +275,32 @@ fun MainApp(
                             savedTask.id
                         }
                         val taskToSave = savedTask.copy(id = newId)
-                        updateLocalTask(taskToSave)
+                        taskViewModel.updateTask(taskToSave, currentUser.email)
                         selectedTask = taskToSave
                         Toast.makeText(context, if (savedTask.id == 0) "Đã thêm công việc" else "Đã lưu thay đổi", Toast.LENGTH_SHORT).show()
-                        currentScreen = 9
+                        authViewModel.navigateTo(9)
                     }
                 )
 
                 // 7. Trang Hồ sơ
                 7 -> ProfileScreen(
                     userData = profileUser,
-                    onBackToHome = { currentScreen = 6 },
-                    onOpenSettings = { currentScreen = 12 },
-                    onUpdateUser = { updated -> currentUser = updated },
+                    isDarkMode = isDarkMode,
+                    onBackToHome = { authViewModel.navigateTo(6) },
+                    onOpenSettings = { authViewModel.navigateTo(12) },
+                    onUpdateUser = { updated ->
+                        authViewModel.updateUserData(updated)
+                    },
                     onLogout = {
-                        FirebaseAuth.getInstance().signOut()
-                        currentUser = UserData()
-                        listTasks.clear()
-                        currentScreen = 5
+                        authViewModel.logout()
+                        taskViewModel.clearTasks()
                     }
                 )
 
                 // 11. Màn hình Đăng ký
                 11 -> RegisterScreen(
-                    onBackToLogin = { currentScreen = 5 },
-                    onRegisterSuccess = { user -> showFirebaseUser(user, isGoogleLinked = false) }
+                    onBackToLogin = { authViewModel.navigateTo(5) },
+                    onRegisterSuccess = { user -> authViewModel.setFirebaseUser(user, isGoogleLinked = false) }
                 )
 
                 // 12. Màn hình Menu
@@ -404,53 +308,38 @@ fun MainApp(
                     userData = profileUser,
                     isDarkMode = isDarkMode,
                     onThemeChanged = onThemeChanged,
-                    onBack = { currentScreen = 6 },
+                    onBack = { authViewModel.navigateTo(6) },
                     onOpenTaskList = {
                         listCategory = null
-                        currentScreen = 8
+                        authViewModel.navigateTo(8)
                     },
-                    onOpenProfile = { currentScreen = 7 },
-                    onOpenSettings = { currentScreen = 15 },
+                    onOpenProfile = { authViewModel.navigateTo(7) },
+                    onOpenSettings = { authViewModel.navigateTo(15) },
                     onLogout = {
-                        FirebaseAuth.getInstance().signOut()
-                        currentUser = UserData()
-                        listTasks.clear()
-                        currentScreen = 5
+                        authViewModel.logout()
+                        taskViewModel.clearTasks()
                     }
                 )
 
                 // 13. Màn hình Thông báo
                 13 -> NotificationScreen(
-                    onBack = { currentScreen = 6 }
+                    onBack = { authViewModel.navigateTo(6) }
                 )
 
                 // 14. Màn hình Đăng nhập bằng Email
                 14 -> EmailLoginScreen(
-                    onBackToLogin = { currentScreen = 5 },
-                    onLoginSuccess = { user -> showFirebaseUser(user, isGoogleLinked = false) },
-                    onGoToRegister = { currentScreen = 11 }
+                    onBackToLogin = { authViewModel.navigateTo(5) },
+                    onLoginSuccess = { user -> authViewModel.setFirebaseUser(user, isGoogleLinked = false) },
+                    onGoToRegister = { authViewModel.navigateTo(11) }
                 )
 
-                // 15. Màn hình Cài đặt (Thông báo On/Off, Chế độ tối, Báo cáo sự cố, Trung tâm trợ giúp)
+                // 15. Màn hình Cài đặt
                 15 -> ActualSettingsScreen(
                     isDarkMode = isDarkMode,
                     onThemeChanged = onThemeChanged,
-                    onBack = { currentScreen = 12 }
+                    onBack = { authViewModel.navigateTo(12) }
                 )
             }
         }
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
