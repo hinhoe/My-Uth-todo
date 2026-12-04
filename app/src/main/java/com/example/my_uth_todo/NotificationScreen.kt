@@ -17,17 +17,20 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.my_uth_todo.ui.theme.getAppColors
 
 @Composable
 fun NotificationScreen(
+    isDarkMode: Boolean = false,
     onBack: () -> Unit
 ) {
     val latestFcm by FcmMessageStore.latest.collectAsState()
+    val colors = getAppColors(isDarkMode)
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFF8FAFC))
+            .background(colors.background)
             .padding(20.dp)
     ) {
         Row(
@@ -62,7 +65,7 @@ fun NotificationScreen(
                 text = "Thông báo",
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color(0xFF0F172A)
+                color = colors.textPrimary
             )
 
             Spacer(modifier = Modifier.width(80.dp))
@@ -81,14 +84,14 @@ fun NotificationScreen(
                     Icon(
                         imageVector = Icons.Default.NotificationsActive,
                         contentDescription = null,
-                        tint = Color(0xFF94A3B8),
+                        tint = colors.textSecondary,
                         modifier = Modifier.size(56.dp)
                     )
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
                         text = "Chưa có thông báo mới nào",
                         fontSize = 15.sp,
-                        color = Color(0xFF64748B)
+                        color = colors.textSecondary
                     )
                 }
             }
@@ -100,7 +103,7 @@ fun NotificationScreen(
                 item {
                     Card(
                         shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        colors = CardDefaults.cardColors(containerColor = colors.surface),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
@@ -116,14 +119,14 @@ fun NotificationScreen(
                                     text = latestFcm?.title ?: "Thông báo từ hệ thống",
                                     fontSize = 16.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF0F172A)
+                                    color = colors.textPrimary
                                 )
                             }
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
                                 text = latestFcm?.body.orEmpty(),
                                 fontSize = 14.sp,
-                                color = Color(0xFF334155)
+                                color = colors.textSecondary
                             )
                             Spacer(modifier = Modifier.height(12.dp))
                             TextButton(onClick = { FcmMessageStore.clear() }) {

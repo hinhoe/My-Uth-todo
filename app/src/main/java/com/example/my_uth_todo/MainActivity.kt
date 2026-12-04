@@ -244,6 +244,7 @@ fun MainApp(
                 8 -> TaskListScreen(
                     tasks = listTasks,
                     initialCategory = listCategory,
+                    isDarkMode = isDarkMode,
                     onOpenHome = { authViewModel.navigateTo(6) },
                     onOpenNotifications = { authViewModel.navigateTo(13) },
                     onOpenSettings = { authViewModel.navigateTo(12) },
@@ -330,6 +331,7 @@ fun MainApp(
 
                 // 13. Màn hình Thông báo
                 13 -> NotificationScreen(
+                    isDarkMode = isDarkMode,
                     onBack = { authViewModel.navigateTo(6) }
                 )
 
