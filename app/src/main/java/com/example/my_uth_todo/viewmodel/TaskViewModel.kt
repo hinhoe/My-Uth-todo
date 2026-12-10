@@ -1,10 +1,12 @@
-package com.example.my_uth_todo
+package com.example.my_uth_todo.viewmodel
 
 import androidx.compose.runtime.mutableStateListOf
 import androidx.lifecycle.ViewModel
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
+import com.example.my_uth_todo.data.ListTask
+import com.example.my_uth_todo.data.sampleListTasks
 
 class TaskViewModel : ViewModel() {
     val listTasks = mutableStateListOf<ListTask>()

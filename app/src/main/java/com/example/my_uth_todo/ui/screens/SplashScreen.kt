@@ -1,4 +1,4 @@
-package com.example.my_uth_todo
+package com.example.my_uth_todo.ui.screens
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -15,6 +15,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.my_uth_todo.R
 import kotlinx.coroutines.delay
 
 @Composable

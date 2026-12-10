@@ -1,4 +1,4 @@
-package com.example.my_uth_todo
+package com.example.my_uth_todo.data
 
 data class TaskItem(
     val id: Int,

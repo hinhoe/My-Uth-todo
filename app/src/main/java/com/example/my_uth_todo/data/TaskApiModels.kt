@@ -1,4 +1,4 @@
-package com.example.my_uth_todo
+package com.example.my_uth_todo.data
 
 import org.json.JSONArray
 import org.json.JSONObject

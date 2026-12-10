@@ -1,4 +1,4 @@
-package com.example.my_uth_todo
+package com.example.my_uth_todo.ui.screens
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -14,18 +14,19 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.my_uth_todo.R
 import com.example.my_uth_todo.ui.theme.getAppColors
 
 @Composable
-fun OnboardingStep1Screen(
+fun OnboardingStep2Screen(
     isDarkMode: Boolean = false,
     onNext: () -> Unit,
     onSkip: () -> Unit
 ) {
     val data = OnboardingData(
-        imageRes = R.drawable.img_onboarding1,
-        title = "Mọi việc, gọn trong một chỗ",
-        description = "Ghi lại mọi điều vào danh sách Todo, không lo quên việc nữa.",
+        imageRes = R.drawable.img_onboarding2,
+        title = "Chia theo Học tập và Cuộc sống",
+        description = "Một việc có nhiều mảng, chia rõ bạn vào mục riêng nhé.",
         buttonText = "Tiếp tục"
     )
     val colors = getAppColors(isDarkMode)
@@ -114,16 +115,16 @@ fun OnboardingStep1Screen(
         ) {
             Box(
                 modifier = Modifier
-                    .width(28.dp)
+                    .width(8.dp)
                     .height(6.dp)
-                    .background(Color(0xFF2563EB), RoundedCornerShape(3.dp))
+                    .background(colors.border, RoundedCornerShape(3.dp))
             )
             Spacer(modifier = Modifier.width(6.dp))
             Box(
                 modifier = Modifier
-                    .width(8.dp)
+                    .width(28.dp)
                     .height(6.dp)
-                    .background(colors.border, RoundedCornerShape(3.dp))
+                    .background(Color(0xFF2563EB), RoundedCornerShape(3.dp))
             )
             Spacer(modifier = Modifier.width(6.dp))
             Box(
@@ -142,12 +143,7 @@ fun OnboardingStep1Screen(
                 .fillMaxWidth()
                 .height(52.dp)
         ) {
-            Text(
-                text = data.buttonText,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = Color.White
-            )
+            Text(text = data.buttonText, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
         }
     }
 }

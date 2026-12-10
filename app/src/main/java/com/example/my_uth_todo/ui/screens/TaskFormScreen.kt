@@ -1,4 +1,4 @@
-package com.example.my_uth_todo
+package com.example.my_uth_todo.ui.screens
 
 import android.app.TimePickerDialog
 import android.text.format.DateFormat
@@ -39,6 +39,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.my_uth_todo.data.ListTask
+import com.example.my_uth_todo.data.dateForDayChoice
 import java.util.Calendar
 
 private val FormBlue = Color(0xFF315CF5)
@@ -215,5 +217,3 @@ private fun ChoiceButton(label: String, selected: Boolean, modifier: Modifier = 
         }
     }
 }
-
-

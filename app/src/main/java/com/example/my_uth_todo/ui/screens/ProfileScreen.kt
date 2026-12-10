@@ -1,4 +1,4 @@
-package com.example.my_uth_todo
+package com.example.my_uth_todo.ui.screens
 
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
@@ -23,6 +23,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.my_uth_todo.data.DayProgressData
+import com.example.my_uth_todo.data.UserData
 import com.example.my_uth_todo.ui.theme.getAppColors
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.UserProfileChangeRequest

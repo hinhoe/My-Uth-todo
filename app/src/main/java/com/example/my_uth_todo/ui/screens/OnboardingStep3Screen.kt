@@ -1,4 +1,4 @@
-package com.example.my_uth_todo
+package com.example.my_uth_todo.ui.screens
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -14,19 +14,20 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.my_uth_todo.R
 import com.example.my_uth_todo.ui.theme.getAppColors
 
 @Composable
-fun OnboardingStep2Screen(
+fun OnboardingStep3Screen(
     isDarkMode: Boolean = false,
-    onNext: () -> Unit,
+    onStart: () -> Unit,
     onSkip: () -> Unit
 ) {
     val data = OnboardingData(
-        imageRes = R.drawable.img_onboarding2,
-        title = "Chia theo Học tập và Cuộc sống",
-        description = "Một việc có nhiều mảng, chia rõ bạn vào mục riêng nhé.",
-        buttonText = "Tiếp tục"
+        imageRes = R.drawable.img_onboarding3,
+        title = "Nhắc đúng lúc",
+        description = "Bật thông báo để UTH Todo nhắc bạn trước hạn chót.",
+        buttonText = "Bắt đầu ngay"
     )
     val colors = getAppColors(isDarkMode)
 
@@ -121,21 +122,21 @@ fun OnboardingStep2Screen(
             Spacer(modifier = Modifier.width(6.dp))
             Box(
                 modifier = Modifier
-                    .width(28.dp)
-                    .height(6.dp)
-                    .background(Color(0xFF2563EB), RoundedCornerShape(3.dp))
-            )
-            Spacer(modifier = Modifier.width(6.dp))
-            Box(
-                modifier = Modifier
                     .width(8.dp)
                     .height(6.dp)
                     .background(colors.border, RoundedCornerShape(3.dp))
             )
+            Spacer(modifier = Modifier.width(6.dp))
+            Box(
+                modifier = Modifier
+                    .width(28.dp)
+                    .height(6.dp)
+                    .background(Color(0xFF2563EB), RoundedCornerShape(3.dp))
+            )
         }
 
         Button(
-            onClick = onNext,
+            onClick = onStart,
             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2563EB)),
             shape = RoundedCornerShape(26.dp),
             modifier = Modifier

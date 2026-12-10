@@ -1,4 +1,4 @@
-package com.example.my_uth_todo
+package com.example.my_uth_todo.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -49,6 +49,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.my_uth_todo.data.ListTask
+import com.example.my_uth_todo.data.TaskSubtask
 
 @Composable
 fun TaskDetailScreen(
@@ -284,9 +286,3 @@ private fun SubtaskRow(item: TaskSubtask, onToggle: () -> Unit, onEdit: () -> Un
         Icon(Icons.Default.DeleteOutline, contentDescription = "Xóa việc nhỏ", tint = Color(0xFFD4493F), modifier = Modifier.size(20.dp).clickable(onClick = onDelete))
     }
 }
-
-
-
-
-
-

@@ -1,4 +1,4 @@
-package com.example.my_uth_todo
+package com.example.my_uth_todo.ui.screens
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -14,19 +14,20 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.my_uth_todo.R
 import com.example.my_uth_todo.ui.theme.getAppColors
 
 @Composable
-fun OnboardingStep3Screen(
+fun OnboardingStep1Screen(
     isDarkMode: Boolean = false,
-    onStart: () -> Unit,
+    onNext: () -> Unit,
     onSkip: () -> Unit
 ) {
     val data = OnboardingData(
-        imageRes = R.drawable.img_onboarding3,
-        title = "Nhắc đúng lúc",
-        description = "Bật thông báo để UTH Todo nhắc bạn trước hạn chót.",
-        buttonText = "Bắt đầu ngay"
+        imageRes = R.drawable.img_onboarding1,
+        title = "Mọi việc, gọn trong một chỗ",
+        description = "Ghi lại mọi điều vào danh sách Todo, không lo quên việc nữa.",
+        buttonText = "Tiếp tục"
     )
     val colors = getAppColors(isDarkMode)
 
@@ -114,35 +115,40 @@ fun OnboardingStep3Screen(
         ) {
             Box(
                 modifier = Modifier
-                    .width(8.dp)
-                    .height(6.dp)
-                    .background(colors.border, RoundedCornerShape(3.dp))
-            )
-            Spacer(modifier = Modifier.width(6.dp))
-            Box(
-                modifier = Modifier
-                    .width(8.dp)
-                    .height(6.dp)
-                    .background(colors.border, RoundedCornerShape(3.dp))
-            )
-            Spacer(modifier = Modifier.width(6.dp))
-            Box(
-                modifier = Modifier
                     .width(28.dp)
                     .height(6.dp)
                     .background(Color(0xFF2563EB), RoundedCornerShape(3.dp))
             )
+            Spacer(modifier = Modifier.width(6.dp))
+            Box(
+                modifier = Modifier
+                    .width(8.dp)
+                    .height(6.dp)
+                    .background(colors.border, RoundedCornerShape(3.dp))
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+            Box(
+                modifier = Modifier
+                    .width(8.dp)
+                    .height(6.dp)
+                    .background(colors.border, RoundedCornerShape(3.dp))
+            )
         }
 
         Button(
-            onClick = onStart,
+            onClick = onNext,
             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2563EB)),
             shape = RoundedCornerShape(26.dp),
             modifier = Modifier
                 .fillMaxWidth()
                 .height(52.dp)
         ) {
-            Text(text = data.buttonText, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+            Text(
+                text = data.buttonText,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = Color.White
+            )
         }
     }
 }

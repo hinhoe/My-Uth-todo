@@ -26,6 +26,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
@@ -34,6 +35,25 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.messaging.FirebaseMessaging
 import com.example.my_uth_todo.ui.theme.MyuthtodoTheme
+import com.example.my_uth_todo.data.SettingsDataStore
+import com.example.my_uth_todo.data.ListTask
+import com.example.my_uth_todo.viewmodel.AuthViewModel
+import com.example.my_uth_todo.viewmodel.TaskViewModel
+import com.example.my_uth_todo.ui.screens.SplashScreen
+import com.example.my_uth_todo.ui.screens.OnboardingStep1Screen
+import com.example.my_uth_todo.ui.screens.OnboardingStep2Screen
+import com.example.my_uth_todo.ui.screens.OnboardingStep3Screen
+import com.example.my_uth_todo.ui.screens.LoginScreen
+import com.example.my_uth_todo.ui.screens.HomeScreen
+import com.example.my_uth_todo.ui.screens.TaskListScreen
+import com.example.my_uth_todo.ui.screens.TaskDetailScreen
+import com.example.my_uth_todo.ui.screens.TaskFormScreen
+import com.example.my_uth_todo.ui.screens.ProfileScreen
+import com.example.my_uth_todo.ui.screens.RegisterScreen
+import com.example.my_uth_todo.ui.screens.MenuScreen
+import com.example.my_uth_todo.ui.screens.NotificationScreen
+import com.example.my_uth_todo.ui.screens.EmailLoginScreen
+import com.example.my_uth_todo.ui.screens.ActualSettingsScreen
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -62,20 +82,36 @@ class MainActivity : ComponentActivity() {
             .addOnFailureListener { error -> Log.e("FCM_TOKEN", "Could not get FCM token", error) }
 
         setContent {
+            val context = LocalContext.current
+            val coroutineScope = rememberCoroutineScope()
+            val isDarkModeFlow = remember { SettingsDataStore.getDarkModeFlow(context) }
+            val isDarkMode by isDarkModeFlow.collectAsState(initial = false)
+            val themeStyleFlow = remember { SettingsDataStore.getThemeStyleFlow(context) }
+            val themeStyle by themeStyleFlow.collectAsState(initial = "default")
+
             val authViewModel = remember { AuthViewModel() }
             val taskViewModel = remember { TaskViewModel() }
-            var isDarkMode by remember { mutableStateOf(false) }
 
             LaunchedEffect(authViewModel.currentUser.email) {
                 taskViewModel.listenTasks(authViewModel.currentUser.email)
             }
 
-            MyuthtodoTheme(darkTheme = isDarkMode) {
+            MyuthtodoTheme(darkTheme = isDarkMode, themeStyle = themeStyle) {
                 MainApp(
                     authViewModel = authViewModel,
                     taskViewModel = taskViewModel,
                     isDarkMode = isDarkMode,
-                    onThemeChanged = { isDarkMode = it }
+                    themeStyle = themeStyle,
+                    onThemeChanged = { newMode ->
+                        coroutineScope.launch {
+                            SettingsDataStore.saveDarkMode(context, newMode)
+                        }
+                    },
+                    onThemeStyleChanged = { newStyle ->
+                        coroutineScope.launch {
+                            SettingsDataStore.saveThemeStyle(context, newStyle)
+                        }
+                    }
                 )
             }
         }
@@ -90,7 +126,9 @@ fun MainApp(
     authViewModel: AuthViewModel = remember { AuthViewModel() },
     taskViewModel: TaskViewModel = remember { TaskViewModel() },
     isDarkMode: Boolean = false,
-    onThemeChanged: (Boolean) -> Unit = {}
+    themeStyle: String = "default",
+    onThemeChanged: (Boolean) -> Unit = {},
+    onThemeStyleChanged: (String) -> Unit = {}
 ) {
     var listCategory by remember { mutableStateOf<String?>(null) }
     var selectedTask by remember { mutableStateOf<ListTask?>(null) }
@@ -346,7 +384,9 @@ fun MainApp(
                 // 15. Màn hình Cài đặt
                 15 -> ActualSettingsScreen(
                     isDarkMode = isDarkMode,
+                    themeStyle = themeStyle,
                     onThemeChanged = onThemeChanged,
+                    onThemeStyleChanged = onThemeStyleChanged,
                     onBack = { authViewModel.navigateTo(12) }
                 )
             }

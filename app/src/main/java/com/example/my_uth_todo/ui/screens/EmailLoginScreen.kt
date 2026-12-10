@@ -1,7 +1,8 @@
-package com.example.my_uth_todo
+package com.example.my_uth_todo.ui.screens
 
 import android.widget.Toast
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -12,6 +13,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -24,16 +26,15 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 
 @Composable
-fun RegisterScreen(
+fun EmailLoginScreen(
     isDarkMode: Boolean = false,
     onBackToLogin: () -> Unit,
-    onRegisterSuccess: (FirebaseUser) -> Unit
+    onLoginSuccess: (FirebaseUser) -> Unit,
+    onGoToRegister: () -> Unit
 ) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
-    var confirmPassword by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
-    var confirmPasswordVisible by remember { mutableStateOf(false) }
     var isLoading by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val colors = getAppColors(isDarkMode)
@@ -57,7 +58,7 @@ fun RegisterScreen(
                 )
             }
             Text(
-                text = "Đăng ký tài khoản",
+                text = "Đăng nhập bằng Email",
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
                 color = colors.textPrimary,
@@ -81,30 +82,12 @@ fun RegisterScreen(
         OutlinedTextField(
             value = password,
             onValueChange = { password = it },
-            label = { Text("Mật khẩu (ít nhất 6 ký tự)") },
+            label = { Text("Mật khẩu") },
             singleLine = true,
             visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
             trailingIcon = {
                 val image = if (passwordVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff
                 IconButton(onClick = { passwordVisible = !passwordVisible }) {
-                    Icon(imageVector = image, contentDescription = "Hiện/Ẩn mật khẩu")
-                }
-            },
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp)
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        OutlinedTextField(
-            value = confirmPassword,
-            onValueChange = { confirmPassword = it },
-            label = { Text("Xác nhận mật khẩu") },
-            singleLine = true,
-            visualTransformation = if (confirmPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-            trailingIcon = {
-                val image = if (confirmPasswordVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff
-                IconButton(onClick = { confirmPasswordVisible = !confirmPasswordVisible }) {
                     Icon(imageVector = image, contentDescription = "Hiện/Ẩn mật khẩu")
                 }
             },
@@ -120,26 +103,18 @@ fun RegisterScreen(
                     Toast.makeText(context, "Vui lòng nhập đầy đủ email và mật khẩu", Toast.LENGTH_SHORT).show()
                     return@Button
                 }
-                if (password != confirmPassword) {
-                    Toast.makeText(context, "Mật khẩu xác nhận không khớp", Toast.LENGTH_SHORT).show()
-                    return@Button
-                }
-                if (password.length < 6) {
-                    Toast.makeText(context, "Mật khẩu phải có ít nhất 6 ký tự", Toast.LENGTH_SHORT).show()
-                    return@Button
-                }
                 isLoading = true
-                FirebaseAuth.getInstance().createUserWithEmailAndPassword(email, password)
+                FirebaseAuth.getInstance().signInWithEmailAndPassword(email, password)
                     .addOnCompleteListener { task ->
                         isLoading = false
                         if (task.isSuccessful) {
                             val user = task.result?.user
                             if (user != null) {
-                                Toast.makeText(context, "Đăng ký thành công!", Toast.LENGTH_SHORT).show()
-                                onRegisterSuccess(user)
+                                Toast.makeText(context, "Đăng nhập thành công!", Toast.LENGTH_SHORT).show()
+                                onLoginSuccess(user)
                             }
                         } else {
-                            Toast.makeText(context, "Đăng ký thất bại: ${task.exception?.localizedMessage}", Toast.LENGTH_LONG).show()
+                            Toast.makeText(context, "Đăng nhập thất bại: ${task.exception?.localizedMessage}", Toast.LENGTH_LONG).show()
                         }
                     }
             },
@@ -153,8 +128,19 @@ fun RegisterScreen(
             if (isLoading) {
                 CircularProgressIndicator(color = Color.White, modifier = Modifier.size(24.dp))
             } else {
-                Text("Đăng ký", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text("Đăng nhập", fontSize = 16.sp, fontWeight = FontWeight.Bold)
             }
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        TextButton(onClick = onGoToRegister) {
+            Text(
+                text = "Chưa có tài khoản? Đăng ký ngay",
+                color = Color(0xFF059669),
+                fontSize = 15.sp,
+                fontWeight = FontWeight.SemiBold
+            )
         }
     }
 }

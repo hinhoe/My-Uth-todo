@@ -1,4 +1,4 @@
-package com.example.my_uth_todo
+package com.example.my_uth_todo.data
 
 /**
  * Mô hình OOP đại diện cho thông tin tài khoản người dùng
